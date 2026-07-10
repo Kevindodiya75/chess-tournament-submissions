@@ -1,13 +1,15 @@
 import pkg from 'pg';
+import { env } from '$env/dynamic/private';
 
 const { Pool } = pkg;
 
+console.log('DATABASE_URL:', env.DATABASE_URL);
+
 const pool = new Pool({
-    user: 'postgres',
-    host: 'localhost',
-    database: 'chessdb',
-    password: '231223',
-    port: 5432
+	connectionString: env.DATABASE_URL,
+	ssl: {
+		rejectUnauthorized: false
+	}
 });
 
 export default pool;

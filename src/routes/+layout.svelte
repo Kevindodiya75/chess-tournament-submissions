@@ -8,4 +8,13 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{@render children()}
+<nav style="background:#0d6efd; padding:15px;">
+	<a href="/" style="color:white; margin-right:20px;">Home</a>
+	<a href="/players" style="color:white; margin-right:20px;">Players</a>
+	<a href="/tournaments" style="color:white; margin-right:20px;">Tournaments</a>
+	<a href="/assign-players" style="color:white; margin-right:20px;">Assign Players</a>
+</nav>
+
+<div style="padding:20px;">
+	{@render children()}
+</div>
