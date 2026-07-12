@@ -13,6 +13,7 @@
 	<a href="/players" style="color:white; margin-right:20px;">Players</a>
 	<a href="/tournaments" style="color:white; margin-right:20px;">Tournaments</a>
 	<a href="/assign-players" style="color:white; margin-right:20px;">Assign Players</a>
+	 <a href="/matches" style="color:white; margin-right:20px;">Matches</a>
 </nav>
 
 <div style="padding:20px;">

@@ -42,6 +42,12 @@ export const actions = {
 
 		const players = result.rows.map(r => r.player_id);
 
+if (players.length < 2) {
+	return {
+		success: false,
+		message: 'Not enough players assigned to this tournament.'
+	};
+}
 		// Shuffle players
 		for (let i = players.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
