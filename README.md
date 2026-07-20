@@ -1,6 +1,6 @@
-# Student Contribution Guide
+# Candidate Assignment Submission Guide
 
-Follow these steps to submit your contribution to this repository.
+Follow these steps to submit your assignment to this repository.
 
 ## Step 1: Fork the Repository
 
