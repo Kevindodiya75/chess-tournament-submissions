@@ -1,75 +1,30 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Manager
 
-Follow these steps to submit your assignment to this repository.
+A Svelte + JavaScript app for managing chess players, tournaments, matches, and rankings.
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- Player management with add, edit, delete, and view
+- Tournament management with create, edit, delete, and player assignment
+- Random match generation with saved match results
+- Rankings that display top performers with 🥇 🥈 🥉 indicators
+- Local persistence using browser storage so data survives refreshes
 
-## Step 2: Clone Your Fork
+## Run locally
 
-Copy the URL of your fork and run:
+1. Install dependencies
+   ```bash
+   npm install
+   ```
+2. Start the development server
+   ```bash
+   npm run dev
+   ```
+3. Open the local Vite URL shown in the terminal.
 
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
-
-Go to the project directory:
-
-```bash
-cd repository-name
-```
-
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
-
-```bash
-git checkout -b your-branch-name
-```
-
-## Step 4: Work on the Assignment
-
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
+## Verify
 
 ```bash
-git add .
-git commit -m "Describe your changes"
+npx vitest run
+npm run build
 ```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Tips
-
-- Create a new branch for every task.
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
