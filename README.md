@@ -1,75 +1,193 @@
-# Candidate Assignment Submission Guide
+# ♟ Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
-
-## Step 1: Fork the Repository
-
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
-
-## Step 2: Clone Your Fork
-
-Copy the URL of your fork and run:
-
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
-
-Go to the project directory:
-
-```bash
-cd repository-name
-```
-
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
-
-```bash
-git checkout -b your-branch-name
-```
-
-## Step 4: Work on the Assignment
-
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. Click **Create pull request**.
-
-Your submission is now ready for review.
+A Flutter application for managing chess tournaments. The app allows users to manage players and tournaments, assign players to tournaments, generate random matches, and display tournament rankings. Player and tournament data are stored locally using SQLite, while Riverpod is used for state management.
 
 ---
 
-## Tips
+## Features
 
-- Create a new branch for every task.
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
+### Player Management
+- Add new players
+- View player list
+- Edit player details
+- Delete players
+- Store player data in SQLite
+
+### Tournament Management
+- Create tournaments
+- View tournament list
+- Edit tournament details
+- Delete tournaments
+- Select tournament date using a Date Picker
+
+### Tournament Players
+- Assign players to a tournament
+- Save assigned players
+- View assigned players
+
+### Match System
+- Randomly pair players
+- Randomly select a winner for each match
+- Store match results in SQLite
+- Display generated matches
+
+### Rankings
+- Calculate winners from match results
+- Display the top 3 ranked players
+- Medal-based ranking display
+
+---
+
+## Tech Stack
+
+- Flutter
+- Dart
+- Riverpod
+- SQLite (sqflite)
+
+---
+
+## Project Structure
+
+```
+lib/
+│
+├── database/
+│   └── database_helper.dart
+│
+├── models/
+│   ├── player.dart
+│   ├── tournament.dart
+│   └── match.dart
+│
+├── providers/
+│   ├── player_provider.dart
+│   ├── tournament_provider.dart
+│   ├── tournament_player_provider.dart
+│   └── match_provider.dart
+│
+├── screens/
+│   ├── splash_screen.dart
+│   ├── home_screen.dart
+│   ├── players_screen.dart
+│   ├── add_player_screen.dart
+│   ├── tournaments_screen.dart
+│   ├── add_tournament_screen.dart
+│   ├── tournament_details_screen.dart
+│   ├── manage_players_screen.dart
+│   ├── match_screen.dart
+│   └── ranking_screen.dart
+│
+└── main.dart
+```
+
+---
+
+## Database
+
+The application uses SQLite with the following tables:
+
+### Players
+- id
+- name
+- age
+- rating
+- country
+
+### Tournaments
+- id
+- name
+- location
+- date
+
+### Tournament Players
+- id
+- tournamentId
+- playerId
+
+### Matches
+- id
+- tournamentId
+- player1Id
+- player2Id
+- winnerId
+- round
+
+---
+
+## How to Run
+
+1. Clone the repository
+
+```
+https://github.com/tharuni2503/Chess-Tournament-Management-System.git```
+
+2. Open the project
+
+```
+cd Chess-Tournament-Management-System
+```
+
+3. Install dependencies
+
+```
+flutter pub get
+```
+
+4. Run the application
+
+```
+flutter run
+```
+
+---
+
+## Screenshots
+
+Add screenshots of the following screens:
+
+- Splash Screen
+- Home Screen
+- Players
+- Add Player
+- Tournaments
+- Add Tournament
+- Tournament Details
+- Manage Players
+- Matches
+- Rankings
+
+---
+
+## Future Improvements
+
+- Knockout tournament rounds
+- Match history
+- Search and filter players
+- Player statistics
+- Export tournament results
+- Cloud database support
+- Dark mode
+
+---
+
+## Assignment Requirements Covered
+
+- Player CRUD
+- Tournament CRUD
+- Add players to tournaments
+- Random match generation
+- Random winner selection
+- Store match results
+- Display final rankings
+- Flutter + Riverpod + SQLite
+
+---
+
+## Author
+
+**Lodi Tharuni**
+
+GitHub: https://github.com/tharuni2503
+
+LinkedIn: https://www.linkedin.com/in/loditharuni
