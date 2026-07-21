@@ -1,75 +1,81 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
+A simple chess tournament manager built with Flutter, Dart, Riverpod and
+SQLite. It lets you manage players, run tournaments with random matches, and
+see the final rankings.
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- Player management: create, view, rename and delete players.
+- Tournament management: create, view, rename and delete tournaments.
+- Add players to a tournament.
+- Random match system: every pair of players meets once, and the winner of
+  each match is chosen at random. The results are saved to the database.
+- Rankings: players are ordered by number of wins, and the top three places
+  (1st, 2nd, 3rd) are highlighted.
 
-## Step 2: Clone Your Fork
+## Tech stack
 
-Copy the URL of your fork and run:
+- Dart and Flutter
+- Riverpod for state management (`flutter_riverpod`)
+- SQLite for storage (`sqflite`, with `sqflite_common_ffi` for desktop)
 
-```bash
-git clone https://github.com/your-username/repository-name.git
+## Project structure
+
+```
+lib/
+  main.dart                       App start-up and theme.
+  models/
+    player.dart                   Player data.
+    tournament.dart               Tournament data.
+    game_match.dart               A single match between two players.
+    player_ranking.dart           A player's win count, used for rankings.
+  data/
+    database_helper.dart          All SQLite tables and queries.
+  providers/
+    players_provider.dart         State for the players list.
+    tournaments_provider.dart     State for the tournaments list.
+    tournament_detail_providers.dart  Players, matches and rankings of one
+                                      tournament.
+  screens/
+    home_screen.dart              Main menu.
+    players_screen.dart           Player list and CRUD.
+    tournaments_screen.dart       Tournament list and CRUD.
+    tournament_detail_screen.dart Add players and play the tournament.
+    rankings_screen.dart          Final rankings.
+  widgets/
+    dialogs.dart                  Shared text-input and confirm dialogs.
 ```
 
-Go to the project directory:
+## How to run
 
-```bash
-cd repository-name
-```
+1. Install Flutter (https://docs.flutter.dev/get-started/install).
+2. From this folder, download the packages:
 
-## Step 3: Create a New Branch
+   ```
+   flutter pub get
+   ```
 
-Create a branch for your changes.
+3. Run the app on your device or as a desktop app:
 
-```bash
-git checkout -b your-branch-name
-```
+   ```
+   flutter run
+   ```
 
-## Step 4: Work on the Assignment
+   On Windows, Linux and macOS desktop the app uses `sqflite_common_ffi`, which
+   is set up automatically in `main.dart`.
 
-Complete the assigned task in your local repository and save your changes.
+## How to use
 
-or
+1. Open **Players** and add a few players.
+2. Open **Tournaments** and create a tournament.
+3. Open the tournament, press **Add Player** to add players to it (at least
+   two).
+4. Press **Play Tournament** to pair the players and pick random winners.
+5. Press **Rankings** to see the final 1st, 2nd and 3rd places.
 
-If you have already completed the project using another repository then follow this steps:
+## How the ranking works
 
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Tips
-
-- Create a new branch for every task.
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
+Each player plays every other player once. A win counts as one point. Players
+are then sorted from the most wins to the fewest, and the first three in that
+list are 1st, 2nd and 3rd place.
