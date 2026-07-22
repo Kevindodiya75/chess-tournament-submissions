@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Chess Tournament</h2>
+
+<input id="name" placeholder="Enter player name">
+<button onclick="addPlayer()">Add Player</button>
+
+<ul id="list"></ul>
+
+<button onclick="match()">Start Match</button>
+
+
+<ul id="result"></ul>
+
+<script>
+let players = [];
+
+function addPlayer() {
+  let n = document.getElementById("name").value;
+  players.push(n);
+
+  let li = document.createElement("li");
+  li.innerText = n;
+  document.getElementById("list").appendChild(li);
+}
+function match() {
+    let r = document.getElementById("result");
+    r.innerHTML = "";
+
+    let roundPlayers = [...players]; // copy players
+
+    while (roundPlayers.length > 1) {
+        let nextRound = [];
+
+        for (let i = 0; i < roundPlayers.length; i += 2) {
+            if (roundPlayers[i+1]) {
+                let win = Math.random() > 0.5 ? roundPlayers[i] : roundPlayers[i+1];
+
+                let li = document.createElement("li");
+                li.innerText = roundPlayers[i] + " vs " + roundPlayers[i+1] + " → Winner: " + win;
+                r.appendChild(li);
+
+                nextRound.push(win);
+            }
+        }
+
+        roundPlayers = nextRound; // winners go to next round
+    }
+
+    // FINAL WINNER
+    let final = document.createElement("h3");
+    final.innerText = "🏆 Final Winner: " + roundPlayers[0];
+    r.appendChild(final);
+}
+</script>
+
+</body>
+</html>
