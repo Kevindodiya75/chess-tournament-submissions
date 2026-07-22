@@ -11,13 +11,13 @@ Click the **Fork** button in the top-right corner of this repository. This creat
 Copy the URL of your fork and run:
 
 ```bash
-git clone https://github.com/your-username/repository-name.git
+git clone https://github.com/pRIYa25S/chess-tournament-submissions.git
 ```
 
 Go to the project directory:
 
 ```bash
-cd repository-name
+cd chess-tournament-submissions
 ```
 
 ## Step 3: Create a New Branch
@@ -25,7 +25,7 @@ cd repository-name
 Create a branch for your changes.
 
 ```bash
-git checkout -b your-branch-name
+git checkout -b submission-priyadharshini
 ```
 
 ## Step 4: Work on the Assignment
@@ -46,7 +46,7 @@ Stage and commit your work.
 
 ```bash
 git add .
-git commit -m "Describe your changes"
+git commit -m "feat: complete chess tournament system with sveltekit and postgresql"
 ```
 
 ## Step 6: Push Your Branch
@@ -54,7 +54,7 @@ git commit -m "Describe your changes"
 Push your branch to your GitHub fork.
 
 ```bash
-git push origin your-branch-name
+git push -u origin submission-priyadharshini
 ```
 
 ## Step 7: Create a Pull Request
