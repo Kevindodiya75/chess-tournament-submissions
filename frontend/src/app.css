@@ -1,0 +1,182 @@
+/* Main page */
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f8fafc
+  );
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+
+/* Navigation bar */
+
+nav {
+
+  background: linear-gradient(
+    90deg,
+    #111827,
+    #2563eb
+  );
+
+  padding: 18px;
+
+  display: flex;
+
+  gap: 15px;
+
+  justify-content: center;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+
+}
+
+
+
+nav button {
+
+  background: white;
+
+  color: #2563eb;
+
+  border: none;
+
+  padding: 12px 22px;
+
+  border-radius: 25px;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+
+}
+
+
+
+nav button:hover {
+
+  transform: translateY(-3px);
+
+  background: #dbeafe;
+
+}
+
+
+
+/* Page titles */
+
+h1 {
+
+  text-align: center;
+
+  margin-top: 30px;
+
+  color: #111827;
+
+}
+
+
+
+/* Buttons */
+
+button {
+
+  background: #2563eb;
+
+  color: white;
+
+  border: none;
+
+  padding: 10px 20px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-weight: 600;
+
+}
+
+
+button:hover {
+
+  background:#1d4ed8;
+
+}
+
+
+
+/* Inputs */
+
+input,
+select {
+
+  padding: 12px;
+
+  border-radius: 8px;
+
+  border: 1px solid #cbd5e1;
+
+  font-size: 15px;
+
+}
+
+
+
+/* Tables */
+
+table {
+
+  width: 90%;
+
+  margin: 25px auto;
+
+  border-collapse: collapse;
+
+  background:white;
+
+  border-radius:12px;
+
+  overflow:hidden;
+
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+
+}
+
+
+
+th {
+
+  background:#2563eb;
+
+  color:white;
+
+  padding:15px;
+
+}
+
+
+td {
+
+  padding:12px;
+
+  text-align:center;
+
+  border-bottom:1px solid #e5e7eb;
+
+}
+
+
+tr:hover td {
+
+  background:#eff6ff;
+
+}
