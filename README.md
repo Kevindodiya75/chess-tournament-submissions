@@ -1,75 +1,110 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
+A web-based Chess Tournament Management System designed to manage players, tournaments, registrations, and tournament-related operations efficiently.
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- Player Management
+- Add New Players
+- View Player Details
+- Update Player Information
+- Delete Players
+- Tournament Management
+- Tournament Registration
+- User-friendly Interface
+- Responsive Design
 
-## Step 2: Clone Your Fork
+## Tech Stack
 
-Copy the URL of your fork and run:
+- Frontend: Svelte
+- Build Tool: Vite
+- Language: JavaScript
+- Styling: CSS
 
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
+## Installation
 
-Go to the project directory:
-
-```bash
-cd repository-name
-```
-
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
-
-```bash
-git checkout -b your-branch-name
-```
-
-## Step 4: Work on the Assignment
-
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
+Clone the repository:
 
 ```bash
-git add .
-git commit -m "Describe your changes"
+git clone https://github.com/Pranjali2525/chess-tournament-submissions.git
 ```
 
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
+Navigate to the project directory:
 
 ```bash
-git push origin your-branch-name
+cd chess-tournament-submissions
 ```
 
-## Step 7: Create a Pull Request
+Install dependencies:
 
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. Click **Create pull request**.
+```bash
+npm install
+```
 
-Your submission is now ready for review.
+Start the development server:
 
----
+```bash
+npm run dev
+```
+
+The application will run on the local development server.
+
+## Project Structure
+chess-tournament-submissions/
+│
+├── src/
+│ ├── components/
+│ ├── routes/
+│ └── ...
+│
+├── public/
+├── package.json
+├── vite.config.js
+└── README.md
+## Candidate Assignment Submission Guide
+
+Follow these steps to submit your assignment.
+
+1. **Fork the Repository**
+   Fork the official repository to your GitHub account.
+
+2. **Clone Your Fork**
+```bash
+   git clone https://github.com/your-username/repository-name.git
+   cd repository-name
+```
+
+3. **Create a Branch**
+```bash
+   git checkout -b your-branch-name
+```
+
+4. **Work on the Assignment**
+   Complete the assigned task and verify that the project builds and runs correctly.
+
+5. **Commit Your Changes**
+```bash
+   git add .
+   git commit -m "feat: add chess tournament management system"
+```
+
+6. **Push Your Branch**
+```bash
+   git push origin your-branch-name
+```
+
+7. **Create a Pull Request**
+   - Open your fork on GitHub.
+   - Click Compare & pull request.
+   - Add a clear title and description.
+   - Click Create pull request.
 
 ## Tips
 
 - Create a new branch for every task.
 - Write clear and meaningful commit messages.
 - Respond to review comments and update your Pull Request if requested.
+
+## Author
+
+Pranjali Gaikwad
