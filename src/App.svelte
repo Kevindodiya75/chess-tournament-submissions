@@ -45,6 +45,9 @@ tournaments =[
 tournamentName ="";
 selectedPlayerIds=[];
 }
+function deleteTournament(id){
+  tournament = tournament.filter((t)  =>t.id!==id);
+}
 function shuffleArray(array){
   const arr=[...array];
   for(let i=arr.length-1;i>0;i--){
@@ -128,6 +131,8 @@ function shuffleArray(array){
 {/each}
 </ul>
 <button on:click={()=>startMatches(tournament)}>start Matches</button>
+<button on:click={() => deleteTournament(tournament.id)}>Delete
+tournament</button>
 </li>
 {/each}
 </ul>
