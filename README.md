@@ -4,13 +4,13 @@ A production-ready, client-side **Chess Tournament Management System** built wit
 
 ---
 
-## 🔗 Links
+##  Links
 * **GitHub Repository**: [https://github.com/vinayagam7472/Chess-Tournament-Management-System](https://github.com/vinayagam7472/Chess-Tournament-Management-System)
 * **Live Website**: [https://chess-tournament-management-system-navy.vercel.app](https://chess-tournament-management-system-navy.vercel.app)
 
 ---
 
-## 🚀 Key Features
+##  Key Features
 
 * **Interactive Admin Dashboard**: Quick stats displaying total players, active tournaments, completed matches, global standings leader, and details of the next upcoming scheduled event.
 * **Player CRUD Management**: Full player registry (Add, Edit, Delete with confirmations) validating ages, non-negative ELO ratings, country assignments, and name uniqueness.
@@ -27,7 +27,7 @@ A production-ready, client-side **Chess Tournament Management System** built wit
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 src/
@@ -90,7 +90,7 @@ src/
 
 ---
 
-## 🛠️ Technologies Used
+##  Technologies Used
 
 * **Svelte 5**: Leverages reactive stores and component markup.
 * **Vite**: Ultra-fast build and bundler tool.
@@ -100,7 +100,7 @@ src/
 
 ---
 
-## 🚀 Installation & Local Run
+##  Installation & Local Run
 
 Follow these instructions to run the application locally:
 
@@ -126,7 +126,7 @@ Open your browser and navigate to the local link displayed in the terminal (usua
 
 ---
 
-## 📦 Production Build
+##  Production Build
 
 To compile a minified production bundle ready for hosting:
 
@@ -138,7 +138,7 @@ This compiles static HTML, JS, and CSS files into a `dist/` folder.
 
 ---
 
-## ☁️ Deployment Instructions
+##  Deployment Instructions
 
 ### Vercel Deployment
 You can host this project on Vercel in seconds:
@@ -154,7 +154,7 @@ To publish the static output to GitHub Pages:
 
 ---
 
-## 🔮 Future Improvements
+##  Future Improvements
 
 1. **Swiss Pairing System**: Standard Swiss pairings rule to match players with similar points instead of random shuffling in later rounds.
 2. **Interactive Elo Adjustments**: Update players' ELO ratings dynamically based on match results using the official FIDE Elo coefficient equations.
