@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessArena — Tournament Manager</title>
+  <meta name="description" content="ChessArena: A complete chess tournament management system. Manage players, generate brackets, record match results, and track standings in real time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --bg-dark:       #0d1117;
+      --bg-card:       #161b22;
+      --bg-hover:      #1c2333;
+      --bg-panel:      #21262d;
+      --border:        #30363d;
+      --border-light:  #3d4451;
+
+      --gold:          #f0c040;
+      --gold-dim:      #a8892c;
+      --green:         #2ea043;
+      --green-bright:  #3fb950;
+      --red:           #da3633;
+      --red-bright:    #f85149;
+      --blue:          #388bfd;
+      --blue-dim:      #1f6feb;
+      --purple:        #8b5cf6;
+
+      --text-primary:  #e6edf3;
+      --text-secondary:#8b949e;
+      --text-muted:    #484f58;
+
+      --chess-light:   #f0d9b5;
+      --chess-dark:    #b58863;
+
+      --radius-sm: 6px;
+      --radius:    12px;
+      --radius-lg: 18px;
+      --shadow:    0 8px 32px rgba(0,0,0,.5);
+      --shadow-lg: 0 16px 64px rgba(0,0,0,.7);
+
+      --transition: all .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; font-family: inherit; border: none; }
+    input, select, textarea { font-family: inherit; }
+    ul { list-style: none; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+    /* ===== BACKGROUND PATTERN ===== */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(56,139,253,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(240,192,64,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ===== CHESS BOARD DECORATION ===== */
+    .board-deco {
+      position: fixed; bottom: 0; right: 0;
+      width: 320px; height: 320px; z-index: 0; opacity: .04;
+      display: grid; grid-template-columns: repeat(8,1fr);
+      pointer-events: none;
+    }
+    .board-deco span {
+      display: block;
+    }
+    .board-deco span:nth-child(odd)  { background: #fff; }
+    .board-deco span:nth-child(even) { background: #000; }
+
+    /* ===== LAYOUT ===== */
+    #app { position: relative; z-index: 1; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,17,23,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: .75rem;
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--gold);
+    }
+    .nav-brand .piece { font-size: 1.6rem; }
+    .nav-tabs { display: flex; gap: .25rem; }
+    .nav-tab {
+      background: transparent; color: var(--text-secondary);
+      padding: .5rem 1rem; border-radius: var(--radius-sm);
+      font-size: .875rem; font-weight: 500;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+    .nav-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .nav-tab.active {
+      color: var(--gold); border-color: var(--gold-dim);
+      background: rgba(240,192,64,.08);
+    }
+    .nav-badge {
+      background: var(--gold); color: #000;
+      border-radius: 999px; font-size: .7rem;
+      padding: .1rem .4rem; font-weight: 700;
+      margin-left: .4rem;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    main {
+      max-width: 1200px; margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* ===== PAGES ===== */
+    .page { display: none; animation: fadeSlide .3s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      margin-bottom: 2rem;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .page-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.75rem; font-weight: 700;
+      color: var(--text-primary);
+    }
+    .page-subtitle { color: var(--text-secondary); margin-top: .25rem; font-size: .9rem; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .6rem 1.2rem; border-radius: var(--radius-sm);
+      font-size: .875rem; font-weight: 600;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, #d4a017 100%);
+      color: #000;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(240,192,64,.3); }
+    .btn-success {
+      background: linear-gradient(135deg, var(--green) 0%, #1a7f37 100%);
+      color: #fff;
+    }
+    .btn-success:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn-danger {
+      background: transparent; color: var(--red-bright);
+      border-color: var(--red);
+    }
+    .btn-danger:hover { background: rgba(218,54,51,.15); }
+    .btn-secondary {
+      background: var(--bg-panel); color: var(--text-primary);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-light); }
+    .btn-sm { padding: .35rem .75rem; font-size: .8rem; }
+    .btn-icon { padding: .5rem; border-radius: var(--radius-sm); }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+    .card:hover { border-color: var(--border-light); }
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem; font-weight: 600;
+      color: var(--gold); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+
+    /* ===== GRID ===== */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .nav-tabs { display: none; }
+      nav { padding: 0 1rem; }
+      main { padding: 1rem; }
+    }
+
+    /* ===== FORMS ===== */
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block; margin-bottom: .4rem;
+      font-size: .8rem; font-weight: 600;
+      color: var(--text-secondary); text-transform: uppercase; letter-spacing: .05em;
+    }
+    .form-input {
+      width: 100%; padding: .65rem .9rem;
+      background: var(--bg-dark); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text-primary);
+      font-size: .9rem; transition: var(--transition);
+    }
+    .form-input:focus { outline: none; border-color: var(--gold-dim); box-shadow: 0 0 0 3px rgba(240,192,64,.12); }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ===== STAT CARDS (Dashboard) ===== */
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      transition: var(--transition);
+    }
+    .stat-card:hover { border-color: var(--border-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-icon {
+      font-size: 2rem; width: 3rem; height: 3rem;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm);
+    }
+    .stat-icon.gold  { background: rgba(240,192,64,.12); }
+    .stat-icon.green { background: rgba(46,160,67,.12); }
+    .stat-icon.blue  { background: rgba(56,139,253,.12); }
+    .stat-icon.purple{ background: rgba(139,92,246,.12); }
+    .stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: .8rem; color: var(--text-secondary); margin-top: .2rem; }
+
+    /* ===== PLAYER CARD ===== */
+    .player-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .player-card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--gold), var(--gold-dim));
+      opacity: 0; transition: var(--transition);
+    }
+    .player-card:hover { border-color: var(--border-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .player-card:hover::before { opacity: 1; }
+    .player-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, var(--bg-panel), var(--bg-dark));
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .player-info { flex: 1; min-width: 0; }
+    .player-name { font-weight: 600; font-size: .95rem; }
+    .player-meta { font-size: .8rem; color: var(--text-secondary); margin-top: .15rem; }
+    .player-rating {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--gold);
+    }
+    .player-actions { display: flex; gap: .4rem; }
+
+    /* ===== MATCH CARD ===== */
+    .match-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.25rem;
+      transition: var(--transition);
+    }
+    .match-card:hover { border-color: var(--border-light); }
+    .match-header {
+      display: flex; align-items: center;
+      font-size: .75rem; color: var(--text-secondary);
+      margin-bottom: .75rem;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .match-body {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+    }
+    .match-player {
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .match-player.right { flex-direction: row-reverse; text-align: right; }
+    .match-player-name { font-weight: 600; font-size: .9rem; }
+    .match-player-rating { font-size: .75rem; color: var(--text-secondary); }
+    .match-vs {
+      text-align: center; font-family: 'Cinzel', serif;
+      font-size: .85rem; color: var(--text-muted);
+    }
+    .match-score {
+      font-size: 1.25rem; font-weight: 700;
+      font-family: 'Cinzel', serif; color: var(--gold);
+    }
+    .match-actions { margin-top: .75rem; display: flex; gap: .5rem; justify-content: center; }
+    .result-btn {
+      padding: .35rem .9rem; border-radius: var(--radius-sm);
+      font-size: .8rem; font-weight: 600; border: 1px solid;
+      transition: var(--transition); cursor: pointer;
+    }
+    .result-btn.w1 { border-color: var(--green); color: var(--green-bright); background: rgba(46,160,67,.08); }
+    .result-btn.w1:hover { background: rgba(46,160,67,.2); }
+    .result-btn.draw { border-color: var(--gold-dim); color: var(--gold); background: rgba(240,192,64,.08); }
+    .result-btn.draw:hover { background: rgba(240,192,64,.2); }
+    .result-btn.w2 { border-color: var(--blue-dim); color: var(--blue); background: rgba(56,139,253,.08); }
+    .result-btn.w2:hover { background: rgba(56,139,253,.2); }
+    .result-btn.active-result { opacity: 1 !important; filter: brightness(1.3); box-shadow: 0 0 10px rgba(255,255,255,.15); }
+
+    /* ===== BRACKET ===== */
+    .bracket-wrap { overflow-x: auto; padding-bottom: 1rem; }
+    .bracket {
+      display: flex; gap: 3rem; align-items: flex-start;
+      min-width: max-content; padding: 1rem;
+    }
+    .bracket-round { display: flex; flex-direction: column; gap: 0; }
+    .bracket-round-title {
+      font-family: 'Cinzel', serif;
+      font-size: .8rem; color: var(--gold);
+      text-align: center; margin-bottom: 1rem;
+      text-transform: uppercase; letter-spacing: .1em;
+    }
+    .bracket-match {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); width: 220px;
+      overflow: hidden; margin: .5rem 0;
+      transition: var(--transition);
+    }
+    .bracket-match:hover { border-color: var(--border-light); }
+    .bracket-player {
+      padding: .5rem .75rem;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .85rem; font-weight: 500;
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .bracket-player:last-child { border-bottom: none; }
+    .bracket-player.winner { background: rgba(240,192,64,.1); color: var(--gold); }
+    .bracket-player.loser { opacity: .45; }
+    .bracket-player-score { font-weight: 700; }
+
+    /* ===== STANDINGS TABLE ===== */
+    .standings-table { width: 100%; border-collapse: collapse; }
+    .standings-table th {
+      padding: .65rem 1rem; text-align: left;
+      font-size: .75rem; font-weight: 600;
+      color: var(--text-secondary); text-transform: uppercase;
+      letter-spacing: .06em; border-bottom: 1px solid var(--border);
+    }
+    .standings-table td {
+      padding: .75rem 1rem; font-size: .875rem;
+      border-bottom: 1px solid rgba(48,54,61,.5);
+      transition: var(--transition);
+    }
+    .standings-table tr:hover td { background: var(--bg-hover); }
+    .standings-table .rank {
+      font-family: 'Cinzel', serif; font-weight: 700;
+      color: var(--text-muted); width: 40px;
+    }
+    .standings-table .rank.top1 { color: #ffd700; }
+    .standings-table .rank.top2 { color: #c0c0c0; }
+    .standings-table .rank.top3 { color: #cd7f32; }
+    .pts { font-weight: 700; color: var(--gold); }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: .2rem .6rem; border-radius: 999px;
+      font-size: .72rem; font-weight: 600;
+    }
+    .badge-green  { background: rgba(46,160,67,.15);  color: var(--green-bright); }
+    .badge-gold   { background: rgba(240,192,64,.15); color: var(--gold); }
+    .badge-blue   { background: rgba(56,139,253,.15);  color: var(--blue); }
+    .badge-red    { background: rgba(218,54,51,.15);   color: var(--red-bright); }
+    .badge-purple { background: rgba(139,92,246,.15);  color: var(--purple); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center; padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: .4; }
+    .empty-state h3 { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: .5rem; }
+    .empty-state p { font-size: .875rem; }
+
+    /* ===== TOAST ===== */
+    #toast-container {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      z-index: 9999; display: flex; flex-direction: column; gap: .5rem;
+    }
+    .toast {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .75rem 1.25rem;
+      box-shadow: var(--shadow); display: flex; align-items: center; gap: .6rem;
+      font-size: .875rem; min-width: 220px;
+      animation: toastIn .3s ease; transition: var(--transition);
+    }
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.error   { border-left: 3px solid var(--red); }
+    .toast.info    { border-left: 3px solid var(--blue); }
+    @keyframes toastIn { from { opacity:0; transform: translateX(20px); } }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 2rem;
+      width: 100%; max-width: 500px;
+      box-shadow: var(--shadow-lg);
+      transform: scale(.95); transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); }
+    .modal-close {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      color: var(--text-secondary); width: 32px; height: 32px;
+      border-radius: var(--radius-sm); font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .modal-close:hover { color: var(--text-primary); border-color: var(--border-light); }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      height: 6px; background: var(--bg-panel); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      transition: width .4s ease;
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    /* ===== TOURNAMENT STATUS ===== */
+    .tournament-status {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .8rem; font-weight: 600;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .status-dot.active { background: var(--green); animation: pulse 2s infinite; }
+    .status-dot.pending { background: var(--gold); }
+    .status-dot.finished { background: var(--text-muted); }
+    @keyframes pulse {
+      0%,100% { opacity:1; } 50% { opacity:.4; }
+    }
+
+    /* ===== WINNER BANNER ===== */
+    .winner-banner {
+      background: linear-gradient(135deg, rgba(240,192,64,.15), rgba(240,192,64,.05));
+      border: 1px solid var(--gold-dim); border-radius: var(--radius-lg);
+      padding: 2rem; text-align: center; margin-bottom: 2rem;
+      animation: shimmer 3s infinite alternate;
+    }
+    @keyframes shimmer {
+      from { box-shadow: 0 0 20px rgba(240,192,64,.1); }
+      to   { box-shadow: 0 0 40px rgba(240,192,64,.25); }
+    }
+    .winner-crown { font-size: 3rem; }
+    .winner-name { font-family: 'Cinzel', serif; font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+    .winner-label { font-size: .875rem; color: var(--text-secondary); margin-top: .25rem; }
+
+    /* ===== SWISS ROUNDS ===== */
+    .round-tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .round-tab {
+      padding: .4rem .9rem; border-radius: var(--radius-sm);
+      font-size: .8rem; font-weight: 600;
+      background: var(--bg-panel); color: var(--text-secondary);
+      border: 1px solid var(--border);
+      transition: var(--transition); cursor: pointer;
+    }
+    .round-tab:hover { color: var(--text-primary); }
+    .round-tab.active { background: rgba(240,192,64,.1); color: var(--gold); border-color: var(--gold-dim); }
+
+    /* ===== MOBILE NAV BOTTOM ===== */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      padding: .5rem; z-index: 100;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .25rem;
+    }
+    .mobile-nav-btn {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .2rem; padding: .5rem; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-secondary);
+      font-size: .65rem; font-weight: 500;
+      transition: var(--transition);
+      border: none;
+    }
+    .mobile-nav-btn .ico { font-size: 1.25rem; }
+    .mobile-nav-btn.active { color: var(--gold); background: rgba(240,192,64,.08); }
+    @media (max-width: 640px) {
+      .mobile-nav { display: grid; }
+      main { padding-bottom: 5rem; }
+    }
+
+    /* ===== HISTORY ITEM ===== */
+    .history-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+      transition: var(--transition); cursor: pointer;
+    }
+    .history-item:hover { border-color: var(--border-light); transform: translateX(4px); }
+    .history-icon { font-size: 2rem; }
+    .history-info { flex: 1; }
+    .history-name { font-weight: 600; }
+    .history-meta { font-size: .8rem; color: var(--text-secondary); margin-top: .2rem; }
+
+    /* ===== TOOLTIP ===== */
+    [title] { position: relative; }
+
+    /* ===== SECTION TITLE ===== */
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 1rem;
+      text-transform: uppercase; letter-spacing: .08em;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ===== SETUP WIZARD ===== */
+    .setup-wizard {
+      max-width: 640px; margin: 0 auto;
+    }
+    .setup-step {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .step-badge {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--gold); color: #000;
+      font-weight: 700; font-size: .85rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .step-title { font-family: 'Cinzel', serif; font-size: 1.1rem; margin-bottom: .5rem; }
+    .step-desc { font-size: .875rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+    /* ===== FORMAT CARDS ===== */
+    .format-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .format-card {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      padding: 1.25rem; cursor: pointer; transition: var(--transition);
+      background: var(--bg-panel);
+    }
+    .format-card:hover { border-color: var(--border-light); }
+    .format-card.selected { border-color: var(--gold); background: rgba(240,192,64,.06); }
+    .format-icon { font-size: 1.75rem; margin-bottom: .5rem; }
+    .format-name { font-weight: 700; font-size: .95rem; margin-bottom: .3rem; }
+    .format-desc { font-size: .8rem; color: var(--text-secondary); }
+
+    /* ===== PLAYER ADD LIST ===== */
+    .player-add-list { display: flex; flex-direction: column; gap: .5rem; max-height: 260px; overflow-y: auto; }
+    .player-add-row {
+      display: flex; align-items: center; gap .75rem;
+      padding: .6rem .75rem; border-radius: var(--radius-sm);
+      background: var(--bg-dark); border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .player-add-row .check { margin-right: .5rem; accent-color: var(--gold); width: 16px; height: 16px; }
+
+    /* ===== MISC ===== */
+    .text-gold { color: var(--gold); }
+    .text-green { color: var(--green-bright); }
+    .text-muted { color: var(--text-muted); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .flex { display: flex; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .gap-1 { gap: .5rem; }
+    .gap-2 { gap: 1rem; }
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: .5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+
+    .country-flag { font-size: 1.2rem; }
+
+    /* ===== SWISS PAIRING TABLE ===== */
+    .pairing-table { width: 100%; border-collapse: collapse; }
+    .pairing-table th, .pairing-table td {
+      padding: .6rem .9rem; text-align: left; font-size: .85rem;
+      border-bottom: 1px solid rgba(48,54,61,.5);
+    }
+    .pairing-table th { color: var(--text-secondary); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ===== CONFETTI SPLASH ===== */
+    .confetti-piece {
+      position: fixed; top: -20px; pointer-events: none; z-index: 9998;
+      width: 10px; height: 10px; border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Chess board background decoration -->
+<div class="board-deco" id="boardDeco"></div>
+
+<div id="app">
+
+  <!-- ===== NAV ===== -->
+  <nav>
+    <div class="nav-brand">
+      <span class="piece">♟</span>
+      ChessArena
+    </div>
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-page="dashboard" onclick="navigate('dashboard')">Dashboard</button>
+      <button class="nav-tab" data-page="players" onclick="navigate('players')">
+        Players <span class="nav-badge" id="playerBadge">0</span>
+      </button>
+      <button class="nav-tab" data-page="tournament" onclick="navigate('tournament')">Tournament</button>
+      <button class="nav-tab" data-page="standings" onclick="navigate('standings')">Standings</button>
+      <button class="nav-tab" data-page="history" onclick="navigate('history')">History</button>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+
+    <!-- ============================== DASHBOARD ============================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">♟ Dashboard</h1>
+          <p class="page-subtitle" id="dashGreeting">Welcome to ChessArena — your tournament command center.</p>
+        </div>
+        <button class="btn btn-primary" onclick="navigate('tournament')">
+          ⚡ Manage Tournament
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid-4 mb-2" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-icon gold">♟</div>
+          <div>
+            <div class="stat-value" id="statPlayers">0</div>
+            <div class="stat-label">Players</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">🏆</div>
+          <div>
+            <div class="stat-value" id="statTournaments">0</div>
+            <div class="stat-label">Tournaments Run</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">♜</div>
+          <div>
+            <div class="stat-value" id="statMatches">0</div>
+            <div class="stat-label">Matches Played</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">👑</div>
+          <div>
+            <div class="stat-value" id="statChampion" style="font-size:1rem;">—</div>
+            <div class="stat-label">Reigning Champion</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Active tournament -->
+        <div class="card">
+          <div class="card-title">🎯 Current Tournament</div>
+          <div id="dashTournament">
+            <div class="empty-state" style="padding:2rem 1rem">
+              <div class="icon">♞</div>
+              <h3>No Active Tournament</h3>
+              <p>Go to Tournament tab to set one up.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top players -->
+        <div class="card">
+          <div class="card-title">⭐ Top Players</div>
+          <div id="dashTopPlayers">
+            <div class="empty-state" style="padding:2rem 1rem">
+              <div class="icon">♛</div>
+              <h3>No Players Yet</h3>
+              <p>Add players in the Players tab.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== PLAYERS ============================== -->
+    <div class="page" id="page-players">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">♟ Player Roster</h1>
+          <p class="page-subtitle">Manage your chess players — add, edit, or remove them.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddPlayerModal()">+ Add Player</button>
+      </div>
+
+      <!-- Search/filter bar -->
+      <div class="card mb-2" style="padding:.75rem 1rem;">
+        <div class="flex gap-1" style="flex-wrap:wrap;align-items:center;">
+          <input class="form-input" id="playerSearch" style="max-width:260px;padding:.5rem .8rem"
+            placeholder="🔍 Search by name..." oninput="renderPlayers()" />
+          <select class="form-input" id="playerSort" style="max-width:180px;padding:.5rem .8rem" onchange="renderPlayers()">
+            <option value="rating-desc">Rating: High → Low</option>
+            <option value="rating-asc">Rating: Low → High</option>
+            <option value="name-asc">Name: A → Z</option>
+            <option value="wins-desc">Most Wins</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="playerList" class="grid-2"></div>
+    </div>
+
+    <!-- ============================== TOURNAMENT ============================== -->
+    <div class="page" id="page-tournament">
+      <div id="tournamentContent"></div>
+    </div>
+
+    <!-- ============================== STANDINGS ============================== -->
+    <div class="page" id="page-standings">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">📊 Standings</h1>
+          <p class="page-subtitle">Live tournament leaderboard & performance stats.</p>
+        </div>
+      </div>
+      <div id="standingsContent">
+        <div class="empty-state">
+          <div class="icon">📊</div>
+          <h3>No Active Tournament</h3>
+          <p>Start a tournament to see live standings.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== HISTORY ============================== -->
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">📜 Tournament History</h1>
+          <p class="page-subtitle">All completed tournaments and their results.</p>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑 Clear History</button>
+      </div>
+      <div id="historyContent"></div>
+    </div>
+
+  </main>
+
+  <!-- Mobile bottom nav -->
+  <div class="mobile-nav">
+    <button class="mobile-nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="ico">🏠</span>Home
+    </button>
+    <button class="mobile-nav-btn" data-page="players" onclick="navigate('players')">
+      <span class="ico">♟</span>Players
+    </button>
+    <button class="mobile-nav-btn" data-page="tournament" onclick="navigate('tournament')">
+      <span class="ico">🏆</span>Tournament
+    </button>
+    <button class="mobile-nav-btn" data-page="standings" onclick="navigate('standings')">
+      <span class="ico">📊</span>Standings
+    </button>
+  </div>
+</div>
+
+<!-- ===== ADD PLAYER MODAL ===== -->
+<div class="modal-overlay" id="addPlayerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">♟ Add New Player</div>
+      <button class="modal-close" onclick="closeModal('addPlayerModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="pName" placeholder="e.g. Magnus Carlsen" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rating</label>
+        <input class="form-input" id="pRating" type="number" placeholder="e.g. 2800" min="100" max="3300" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Country</label>
+        <select class="form-input" id="pCountry">
+          <option value="🌍">🌍 International</option>
+          <option value="🇺🇸">🇺🇸 USA</option>
+          <option value="🇷🇺">🇷🇺 Russia</option>
+          <option value="🇨🇳">🇨🇳 China</option>
+          <option value="🇳🇴">🇳🇴 Norway</option>
+          <option value="🇮🇳">🇮🇳 India</option>
+          <option value="🇩🇪">🇩🇪 Germany</option>
+          <option value="🇫🇷">🇫🇷 France</option>
+          <option value="🇬🇧">🇬🇧 UK</option>
+          <option value="🇧🇷">🇧🇷 Brazil</option>
+          <option value="🇦🇷">🇦🇷 Argentina</option>
+          <option value="🇪🇸">🇪🇸 Spain</option>
+          <option value="🇮🇹">🇮🇹 Italy</option>
+          <option value="🇯🇵">🇯🇵 Japan</option>
+          <option value="🇰🇷">🇰🇷 South Korea</option>
+          <option value="🇵🇰">🇵🇰 Pakistan</option>
+          <option value="🇧🇩">🇧🇩 Bangladesh</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <select class="form-input" id="pTitle">
+          <option value="">— None —</option>
+          <option value="GM">GM (Grandmaster)</option>
+          <option value="IM">IM (International Master)</option>
+          <option value="FM">FM (FIDE Master)</option>
+          <option value="CM">CM (Candidate Master)</option>
+          <option value="NM">NM (National Master)</option>
+          <option value="WGM">WGM</option>
+          <option value="WIM">WIM</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:.5rem">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('addPlayerModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="addPlayer()">✓ Add Player</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast-container"></div>
+
+<!-- ============================= JAVASCRIPT ============================= -->
+<script>
+// ==================== STATE ====================
+let state = {
+  players: [],
+  tournament: null,
+  history: [],
+  stats: { matchesPlayed: 0, tournamentsRun: 0, champion: '' }
+};
+
+const AVATARS = ['♔','♕','♖','♗','♘','♙','♚','♛','♜','♝','♞','♟'];
+
+// ==================== PERSISTENCE ====================
+function save() { localStorage.setItem('chessarena_v2', JSON.stringify(state)); }
+function load() {
+  try {
+    const d = localStorage.getItem('chessarena_v2');
+    if (d) state = JSON.parse(d);
+  } catch(e) {}
+}
+
+// ==================== NAVIGATION ====================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+  document.querySelectorAll('.mobile-nav-btn').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'players') renderPlayers();
+  if (page === 'tournament') renderTournamentPage();
+  if (page === 'standings') renderStandings();
+  if (page === 'history') renderHistory();
+}
+
+// ==================== TOAST ====================
+function toast(msg, type = 'info') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ==================== MODAL ====================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ==================== PLAYERS ====================
+function openAddPlayerModal() {
+  ['pName','pRating'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pCountry').value = '🌍';
+  document.getElementById('pTitle').value = '';
+  openModal('addPlayerModal');
+}
+
+function addPlayer() {
+  const name = document.getElementById('pName').value.trim();
+  const rating = parseInt(document.getElementById('pRating').value) || 1200;
+  const country = document.getElementById('pCountry').value;
+  const title = document.getElementById('pTitle').value;
+
+  if (!name) { toast('Please enter a player name.', 'error'); return; }
+  if (state.players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+    toast('A player with this name already exists.', 'error'); return;
+  }
+
+  const player = {
+    id: Date.now(),
+    name, rating, country, title,
+    avatar: AVATARS[state.players.length % AVATARS.length],
+    wins: 0, losses: 0, draws: 0, points: 0
+  };
+  state.players.push(player);
+  save();
+  closeModal('addPlayerModal');
+  renderPlayers();
+  updateBadges();
+  toast(`${name} added to roster!`, 'success');
+}
+
+function removePlayer(id) {
+  if (!confirm('Remove this player from the roster?')) return;
+  state.players = state.players.filter(p => p.id !== id);
+  save();
+  renderPlayers();
+  updateBadges();
+  toast('Player removed.', 'info');
+}
+
+function renderPlayers() {
+  const search = (document.getElementById('playerSearch')?.value || '').toLowerCase();
+  const sort = document.getElementById('playerSort')?.value || 'rating-desc';
+
+  let players = state.players.filter(p => p.name.toLowerCase().includes(search));
+
+  if (sort === 'rating-desc') players.sort((a,b) => b.rating - a.rating);
+  else if (sort === 'rating-asc') players.sort((a,b) => a.rating - b.rating);
+  else if (sort === 'name-asc') players.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sort === 'wins-desc') players.sort((a,b) => b.wins - a.wins);
+
+  const container = document.getElementById('playerList');
+  if (!container) return;
+
+  if (players.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="icon">♟</div>
+      <h3>${state.players.length === 0 ? 'No Players Yet' : 'No Results'}</h3>
+      <p>${state.players.length === 0 ? 'Add your first player using the button above.' : 'Try a different search term.'}</p>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = players.map((p, idx) => {
+    const total = p.wins + p.losses + p.draws;
+    const winRate = total > 0 ? Math.round(p.wins / total * 100) : 0;
+    return `
+    <div class="player-card">
+      <div class="player-avatar">${p.avatar}</div>
+      <div class="player-info">
+        <div class="player-name">
+          ${p.title ? `<span class="badge badge-gold" style="margin-right:.3rem">${p.title}</span>` : ''}
+          ${p.name}
+        </div>
+        <div class="player-meta">
+          ${p.country} &nbsp;|&nbsp;
+          W:${p.wins} D:${p.draws} L:${p.losses}
+          ${total > 0 ? `&nbsp;|&nbsp; <span class="text-green">${winRate}% win rate</span>` : ''}
+        </div>
+        <div class="progress-bar mt-1" style="width:120px">
+          <div class="progress-fill" style="width:${winRate}%"></div>
+        </div>
+      </div>
+      <div class="player-rating">${p.rating}</div>
+      <div class="player-actions">
+        <button class="btn btn-danger btn-sm btn-icon" title="Remove player" onclick="removePlayer(${p.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateBadges() {
+  const badge = document.getElementById('playerBadge');
+  if (badge) badge.textContent = state.players.length;
+}
+
+// ==================== TOURNAMENT PAGE ====================
+function renderTournamentPage() {
+  const container = document.getElementById('tournamentContent');
+
+  if (!state.tournament) {
+    renderSetupWizard(container);
+  } else {
+    renderActiveTournament(container);
+  }
+}
+
+// ---------- SETUP WIZARD ----------
+function renderSetupWizard(container) {
+  container.innerHTML = `
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">🏆 New Tournament</h1>
+      <p class="page-subtitle">Set up your chess tournament in a few steps.</p>
+    </div>
+  </div>
+  <div class="setup-wizard">
+
+    <!-- Step 1: Name & Format -->
+    <div class="setup-step">
+      <div class="step-badge">1</div>
+      <div class="step-title">Tournament Details</div>
+      <div class="step-desc">Give your tournament a name and choose the format.</div>
+
+      <div class="form-group">
+        <label class="form-label">Tournament Name *</label>
+        <input class="form-input" id="tName" placeholder="e.g. City Championship 2026" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Time Control</label>
+        <select class="form-input" id="tTime">
+          <option value="Blitz (5+3)">Blitz (5+3)</option>
+          <option value="Rapid (15+10)">Rapid (15+10)</option>
+          <option value="Classical (90+30)">Classical (90+30)</option>
+          <option value="Bullet (2+1)">Bullet (2+1)</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+
+      <div class="form-label" style="margin-bottom:.75rem">Format</div>
+      <div class="format-grid">
+        <div class="format-card selected" id="fmt-elimination" onclick="selectFormat('elimination')">
+          <div class="format-icon">🥊</div>
+          <div class="format-name">Single Elimination</div>
+          <div class="format-desc">Lose once and you're out. Fast & exciting bracket play.</div>
+        </div>
+        <div class="format-card" id="fmt-swiss" onclick="selectFormat('swiss')">
+          <div class="format-icon">🔄</div>
+          <div class="format-name">Swiss System</div>
+          <div class="format-desc">Players with similar scores face each other each round.</div>
+        </div>
+      </div>
+      <input type="hidden" id="tFormat" value="elimination" />
+    </div>
+
+    <!-- Step 2: Players -->
+    <div class="setup-step">
+      <div class="step-badge">2</div>
+      <div class="step-title">Select Players</div>
+      <div class="step-desc">Choose who will participate. Need at least 2 players.</div>
+
+      ${state.players.length === 0 ? `
+        <div class="empty-state" style="padding:1.5rem">
+          <div class="icon">♟</div>
+          <h3>No Players Available</h3>
+          <p>Add players first in the Players tab.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="navigate('players')">→ Go to Players</button>
+      ` : `
+        <div style="display:flex;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-secondary btn-sm" onclick="toggleAllPlayers(true)">✓ Select All</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleAllPlayers(false)">✕ Deselect All</button>
+          <span style="font-size:.8rem;color:var(--text-muted)" id="selCount">0 selected</span>
+        </div>
+        <div class="player-add-list" id="playerSelectList">
+          ${state.players.map(p => `
+          <div class="player-add-row">
+            <input type="checkbox" class="check player-checkbox" value="${p.id}" id="pc${p.id}" onchange="updateSelCount()" />
+            <label for="pc${p.id}" style="flex:1;cursor:pointer;display:flex;align-items:center;gap:.5rem">
+              <span>${p.avatar}</span>
+              <span>
+                <span style="font-weight:600">${p.name}</span>
+                ${p.title ? `<span class="badge badge-gold" style="margin-left:.3rem">${p.title}</span>` : ''}
+              </span>
+            </label>
+            <span style="color:var(--gold);font-weight:600;font-size:.85rem">${p.rating}</span>
+            <span>${p.country}</span>
+          </div>`).join('')}
+        </div>
+      `}
+    </div>
+
+    <!-- Step 3: Launch -->
+    <div class="setup-step" style="text-align:center">
+      <div class="step-badge">3</div>
+      <div class="step-title">Launch Tournament</div>
+      <div class="step-desc">Pairings will be generated automatically based on your settings.</div>
+      <button class="btn btn-primary" style="width:100%;padding:.85rem;font-size:1rem" onclick="launchTournament()">
+        ⚡ Launch Tournament
+      </button>
+    </div>
+  </div>`;
+
+  // Update count
+  updateSelCount();
+}
+
+let selectedFormat = 'elimination';
+function selectFormat(fmt) {
+  selectedFormat = fmt;
+  document.getElementById('tFormat').value = fmt;
+  document.querySelectorAll('.format-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('fmt-' + fmt).classList.add('selected');
+}
+
+function toggleAllPlayers(sel) {
+  document.querySelectorAll('.player-checkbox').forEach(cb => cb.checked = sel);
+  updateSelCount();
+}
+
+function updateSelCount() {
+  const cnt = document.querySelectorAll('.player-checkbox:checked').length;
+  const el = document.getElementById('selCount');
+  if (el) el.textContent = `${cnt} selected`;
+}
+
+function launchTournament() {
+  const name = document.getElementById('tName')?.value.trim();
+  const format = document.getElementById('tFormat')?.value || 'elimination';
+  const time = document.getElementById('tTime')?.value || 'Rapid';
+
+  if (!name) { toast('Please enter a tournament name.', 'error'); return; }
+
+  const checkedIds = [...document.querySelectorAll('.player-checkbox:checked')].map(cb => parseInt(cb.value));
+  const participants = state.players.filter(p => checkedIds.includes(p.id));
+
+  if (participants.length < 2) { toast('Select at least 2 players!', 'error'); return; }
+
+  // Build tournament
+  state.tournament = {
+    id: Date.now(),
+    name, format, time,
+    startDate: new Date().toLocaleDateString(),
+    participants: participants.map(p => ({ ...p, tPoints: 0, tWins: 0, tDraws: 0, tLosses: 0 })),
+    rounds: [],
+    currentRound: 0,
+    status: 'active',
+    winner: null
+  };
+
+  if (format === 'elimination') {
+    generateEliminationRound();
+  } else {
+    generateSwissRound();
+  }
+
+  state.stats.tournamentsRun++;
+  save();
+  toast(`🏆 "${name}" has started!`, 'success');
+  renderTournamentPage();
+}
+
+// ==================== ELIMINATION ====================
+function generateEliminationRound() {
+  const t = state.tournament;
+  t.currentRound++;
+
+  // Get remaining players (those who haven't lost)
+  let alive;
+  if (t.rounds.length === 0) {
+    alive = [...t.participants];
+    // Shuffle for fair seeding
+    for (let i = alive.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i+1));
+      [alive[i], alive[j]] = [alive[j], alive[i]];
+    }
+    // Sort by rating desc
+    alive.sort((a,b) => b.rating - a.rating);
+  } else {
+    // Winners of last round
+    const lastRound = t.rounds[t.rounds.length - 1];
+    alive = lastRound.matches
+      .filter(m => m.result !== null)
+      .map(m => {
+        if (m.result === '1-0') return t.participants.find(p => p.id === m.p1Id);
+        if (m.result === '0-1') return t.participants.find(p => p.id === m.p2Id);
+        if (m.result === 'draw') return null; // no draw in elimination — shouldn't happen
+        return null;
+      })
+      .filter(Boolean);
+    // Add bye players
+    lastRound.matches.filter(m => m.p2Id === null).forEach(m => {
+      alive.push(t.participants.find(p => p.id === m.p1Id));
+    });
+  }
+
+  const matches = [];
+  for (let i = 0; i < alive.length; i += 2) {
+    if (i + 1 < alive.length) {
+      matches.push({ id: Date.now() + i, p1Id: alive[i].id, p2Id: alive[i+1].id, result: null });
+    } else {
+      // Bye
+      matches.push({ id: Date.now() + i, p1Id: alive[i].id, p2Id: null, result: 'bye' });
+      // Award point for bye
+      const tp = t.participants.find(p => p.id === alive[i].id);
+      if (tp) tp.tPoints += 1;
+    }
+  }
+
+  t.rounds.push({ roundNum: t.currentRound, matches, label: `Round ${t.currentRound}` });
+}
+
+function setElimResult(matchId, result) {
+  const t = state.tournament;
+  let match = null;
+  let round = null;
+  for (const r of t.rounds) {
+    const m = r.matches.find(m => m.id === matchId);
+    if (m) { match = m; round = r; break; }
+  }
+  if (!match || match.result !== null) return;
+
+  match.result = result;
+  state.stats.matchesPlayed++;
+
+  const p1 = t.participants.find(p => p.id === match.p1Id);
+  const p2 = t.participants.find(p => p.id === match.p2Id);
+  const rp1 = state.players.find(p => p.id === match.p1Id);
+  const rp2 = state.players.find(p => p.id === match.p2Id);
+
+  if (result === '1-0') {
+    if (p1) { p1.tPoints += 1; p1.tWins++; }
+    if (p2) { p2.tLosses++; }
+    if (rp1) { rp1.wins++; rp1.points++; }
+    if (rp2) rp2.losses++;
+  } else if (result === '0-1') {
+    if (p2) { p2.tPoints += 1; p2.tWins++; }
+    if (p1) { p1.tLosses++; }
+    if (rp2) { rp2.wins++; rp2.points++; }
+    if (rp1) rp1.losses++;
+  }
+
+  save();
+
+  // Check if round is done
+  const allDone = round.matches.every(m => m.result !== null);
+  if (allDone) {
+    // Check if tournament is over
+    const survivors = round.matches.filter(m => m.result !== null && m.p2Id !== null).length;
+    const totalAlive = round.matches.reduce((acc, m) => {
+      if (m.result === '1-0' || m.result === 'bye') acc++;
+      else if (m.result === '0-1') acc++;
+      return acc;
+    }, 0);
+
+    if (totalAlive <= 1 || (totalAlive === 1 && round.matches.length === 1)) {
+      // Tournament over
+      finishEliminationTournament(round);
+    } else {
+      // Next round
+      generateEliminationRound();
+      toast(`Round ${t.currentRound} begins!`, 'info');
+    }
+  }
+
+  renderTournamentPage();
+  renderStandings();
+  renderDashboard();
+}
+
+function finishEliminationTournament(lastRound) {
+  const t = state.tournament;
+  // Find winner from last match
+  const finalMatch = lastRound.matches[0];
+  let winnerId = null;
+  if (finalMatch.result === '1-0') winnerId = finalMatch.p1Id;
+  else if (finalMatch.result === '0-1') winnerId = finalMatch.p2Id;
+  else if (finalMatch.result === 'bye') winnerId = finalMatch.p1Id;
+
+  const winner = t.participants.find(p => p.id === winnerId);
+  t.winner = winner ? winner.name : 'Unknown';
+  t.status = 'finished';
+  state.stats.champion = t.winner;
+
+  // Archive
+  state.history.push({ ...t, endDate: new Date().toLocaleDateString() });
+  state.tournament = null;
+
+  save();
+  spawnConfetti();
+  toast(`🏆 ${t.winner} wins the ${t.name}!`, 'success');
+}
+
+// ==================== SWISS ====================
+function generateSwissRound() {
+  const t = state.tournament;
+  t.currentRound++;
+
+  // Pair by score groups
+  let players = [...t.participants].sort((a,b) => b.tPoints - a.tPoints || b.rating - a.rating);
+  const paired = new Set();
+  const matches = [];
+  let byePlayer = null;
+
+  if (players.length % 2 !== 0) {
+    // Give bye to lowest-ranked unpaired player
+    byePlayer = players[players.length - 1];
+    paired.add(byePlayer.id);
+    byePlayer.tPoints += 1;
+    matches.push({ id: Date.now() + 99, p1Id: byePlayer.id, p2Id: null, result: 'bye' });
+  }
+
+  // Track previous opponents
+  const prevOpponents = {};
+  t.rounds.forEach(r => r.matches.forEach(m => {
+    if (m.p2Id) {
+      prevOpponents[m.p1Id] = prevOpponents[m.p1Id] || [];
+      prevOpponents[m.p2Id] = prevOpponents[m.p2Id] || [];
+      prevOpponents[m.p1Id].push(m.p2Id);
+      prevOpponents[m.p2Id].push(m.p1Id);
+    }
+  }));
+
+  for (let i = 0; i < players.length; i++) {
+    const p1 = players[i];
+    if (paired.has(p1.id)) continue;
+
+    for (let j = i + 1; j < players.length; j++) {
+      const p2 = players[j];
+      if (paired.has(p2.id)) continue;
+      const prev = prevOpponents[p1.id] || [];
+      if (prev.includes(p2.id)) continue;
+
+      matches.push({ id: Date.now() + i * 100 + j, p1Id: p1.id, p2Id: p2.id, result: null });
+      paired.add(p1.id);
+      paired.add(p2.id);
+      break;
+    }
+
+    // If still unpaired, pair with anyone
+    if (!paired.has(p1.id)) {
+      for (let j = i + 1; j < players.length; j++) {
+        const p2 = players[j];
+        if (paired.has(p2.id)) continue;
+        matches.push({ id: Date.now() + i * 100 + j + 9999, p1Id: p1.id, p2Id: p2.id, result: null });
+        paired.add(p1.id);
+        paired.add(p2.id);
+        break;
+      }
+    }
+  }
+
+  t.rounds.push({ roundNum: t.currentRound, matches, label: `Round ${t.currentRound}` });
+}
+
+function setSwissResult(matchId, result) {
+  const t = state.tournament;
+  let match = null;
+  let round = null;
+
+  for (const r of t.rounds) {
+    const m = r.matches.find(m => m.id === matchId);
+    if (m) { match = m; round = r; break; }
+  }
+  if (!match || match.result !== null) return;
+
+  match.result = result;
+  state.stats.matchesPlayed++;
+
+  const p1 = t.participants.find(p => p.id === match.p1Id);
+  const p2 = t.participants.find(p => p.id === match.p2Id);
+  const rp1 = state.players.find(p => p.id === match.p1Id);
+  const rp2 = state.players.find(p => p.id === match.p2Id);
+
+  if (result === '1-0') {
+    if (p1) { p1.tPoints += 1; p1.tWins++; }
+    if (p2) p2.tLosses++;
+    if (rp1) { rp1.wins++; rp1.points++; }
+    if (rp2) rp2.losses++;
+  } else if (result === '0-1') {
+    if (p2) { p2.tPoints += 1; p2.tWins++; }
+    if (p1) p1.tLosses++;
+    if (rp2) { rp2.wins++; rp2.points++; }
+    if (rp1) rp1.losses++;
+  } else if (result === 'draw') {
+    if (p1) { p1.tPoints += 0.5; p1.tDraws++; }
+    if (p2) { p2.tPoints += 0.5; p2.tDraws++; }
+    if (rp1) rp1.draws++;
+    if (rp2) rp2.draws++;
+  }
+
+  save();
+  renderTournamentPage();
+  renderStandings();
+  renderDashboard();
+}
+
+function advanceSwissRound() {
+  const t = state.tournament;
+  const lastRound = t.rounds[t.rounds.length - 1];
+  const pending = lastRound.matches.filter(m => m.result === null);
+  if (pending.length > 0) {
+    if (!confirm(`${pending.length} match(es) still pending. Advance anyway?`)) return;
+  }
+
+  // Max rounds: ceil(log2(players))
+  const maxRounds = Math.ceil(Math.log2(t.participants.length)) + 1;
+  if (t.currentRound >= maxRounds) {
+    finishSwissTournament();
+  } else {
+    generateSwissRound();
+    toast(`Round ${t.currentRound} begins!`, 'info');
+    save();
+    renderTournamentPage();
+  }
+}
+
+function finishSwissTournament() {
+  const t = state.tournament;
+  const sorted = [...t.participants].sort((a,b) => b.tPoints - a.tPoints || b.tWins - a.tWins);
+  t.winner = sorted[0]?.name || 'Unknown';
+  t.status = 'finished';
+  state.stats.champion = t.winner;
+
+  state.history.push({ ...t, endDate: new Date().toLocaleDateString() });
+  state.tournament = null;
+
+  save();
+  spawnConfetti();
+  toast(`🏆 ${t.winner} wins the ${t.name}!`, 'success');
+  renderTournamentPage();
+}
+
+// ==================== ACTIVE TOURNAMENT RENDER ====================
+function renderActiveTournament(container) {
+  const t = state.tournament;
+  if (!t) { renderSetupWizard(container); return; }
+
+  const maxRounds = t.format === 'swiss' ? Math.ceil(Math.log2(t.participants.length)) + 1 : t.rounds.length + (t.status === 'active' ? 1 : 0);
+  const progress = (t.currentRound / maxRounds) * 100;
+
+  container.innerHTML = `
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">🏆 ${t.name}</h1>
+      <p class="page-subtitle">
+        ${t.format === 'swiss' ? '🔄 Swiss System' : '🥊 Single Elimination'}
+        &nbsp;·&nbsp; ${t.time}
+        &nbsp;·&nbsp; Started: ${t.startDate}
+        &nbsp;·&nbsp; <span class="tournament-status">
+          <span class="status-dot active"></span> Active
+        </span>
+      </p>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      ${t.format === 'swiss' ? `
+        <button class="btn btn-success" onclick="advanceSwissRound()">→ Next Round</button>
+        <button class="btn btn-secondary btn-sm" onclick="finishSwissTournament()">🏁 End Tournament</button>
+      ` : ''}
+      <button class="btn btn-danger btn-sm" onclick="abandonTournament()">✕ Abandon</button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="card mb-2">
+    <div class="flex-between mb-1">
+      <span style="font-size:.85rem;color:var(--text-secondary)">
+        Round ${t.currentRound} ${t.format === 'swiss' ? `of ~${maxRounds}` : ''}
+        &nbsp;·&nbsp; ${t.participants.length} players
+      </span>
+      <span class="text-gold" style="font-size:.85rem;font-weight:600">${Math.round(progress)}% complete</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width:${Math.min(progress,100)}%"></div>
+    </div>
+  </div>
+
+  ${t.format === 'elimination' ? renderEliminationBracket(t) : renderSwissRounds(t)}
+  `;
+}
+
+function renderEliminationBracket(t) {
+  if (t.rounds.length === 0) return '<div class="empty-state"><div class="icon">♞</div><h3>No rounds yet</h3></div>';
+
+  const roundNames = ['Final', 'Semi-Final', 'Quarter-Final', 'Round of 16', 'Round of 32'];
+
+  return `
+  <div class="card">
+    <div class="card-title">🥊 Bracket</div>
+    <div class="bracket-wrap">
+      <div class="bracket">
+        ${t.rounds.map((r, ri) => {
+          const label = ri === t.rounds.length - 1 ? (r.matches.length === 1 ? 'Final' : r.matches.length <= 2 ? 'Semi-Final' : r.label) : r.label;
+          return `
+          <div class="bracket-round">
+            <div class="bracket-round-title">${label}</div>
+            ${r.matches.map(m => {
+              const p1 = t.participants.find(p => p.id === m.p1Id);
+              const p2 = m.p2Id ? t.participants.find(p => p.id === m.p2Id) : null;
+              const w1 = m.result === '1-0';
+              const w2 = m.result === '0-1';
+              const bye = m.result === 'bye';
+
+              return `
+              <div class="bracket-match">
+                <div class="bracket-player ${w1 ? 'winner' : (m.result && !w1 && !bye ? 'loser' : '')}">
+                  <span>${p1?.avatar || '?'} ${p1?.name || 'TBD'}</span>
+                  <span class="bracket-player-score">${bye ? 'BYE' : (w1 ? '1' : (m.result ? '0' : ''))}</span>
+                </div>
+                <div class="bracket-player ${w2 ? 'winner' : (m.result && !w2 ? 'loser' : '')}">
+                  <span>${p2?.avatar || '—'} ${p2?.name || 'TBD'}</span>
+                  <span class="bracket-player-score">${bye ? '' : (w2 ? '1' : (m.result ? '0' : ''))}</span>
+                </div>
+                ${m.result === null ? `
+                <div class="match-actions">
+                  <button class="result-btn w1" onclick="setElimResult(${m.id},'1-0')">${p1?.name?.split(' ')[0] || 'P1'} Wins</button>
+                  <button class="result-btn w2" onclick="setElimResult(${m.id},'0-1')">${p2?.name?.split(' ')[0] || 'P2'} Wins</button>
+                </div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+let activeSwissRound = 0;
+function renderSwissRounds(t) {
+  if (t.rounds.length === 0) return '<div class="empty-state"><div class="icon">♞</div><h3>No rounds yet</h3></div>';
+  if (activeSwissRound >= t.rounds.length) activeSwissRound = t.rounds.length - 1;
+
+  const r = t.rounds[activeSwissRound];
+
+  return `
+  <div class="card">
+    <div class="card-title">🔄 Pairings</div>
+    <div class="round-tabs">
+      ${t.rounds.map((rr, ri) => `
+        <button class="round-tab ${ri === activeSwissRound ? 'active' : ''}" onclick="setSwissTab(${ri})">${rr.label}</button>
+      `).join('')}
+    </div>
+    <table class="pairing-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>White</th>
+          <th>Black</th>
+          <th>Result</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${r.matches.map((m, mi) => {
+          const p1 = t.participants.find(p => p.id === m.p1Id);
+          const p2 = m.p2Id ? t.participants.find(p => p.id === m.p2Id) : null;
+          const isCurrentRound = activeSwissRound === t.rounds.length - 1;
+
+          let resultBadge = '';
+          if (m.result === '1-0') resultBadge = `<span class="badge badge-green">${p1?.name?.split(' ')[0]} wins</span>`;
+          else if (m.result === '0-1') resultBadge = `<span class="badge badge-blue">${p2?.name?.split(' ')[0]} wins</span>`;
+          else if (m.result === 'draw') resultBadge = `<span class="badge badge-gold">Draw</span>`;
+          else if (m.result === 'bye') resultBadge = `<span class="badge badge-purple">BYE</span>`;
+
+          return `
+          <tr>
+            <td style="color:var(--text-muted)">${mi + 1}</td>
+            <td>
+              <span style="margin-right:.4rem">${p1?.avatar || ''}</span>
+              <strong>${p1?.name || '?'}</strong>
+              <span style="font-size:.75rem;color:var(--text-muted);margin-left:.4rem">${p1?.tPoints || 0}pts</span>
+            </td>
+            <td>
+              ${p2 ? `<span style="margin-right:.4rem">${p2?.avatar || ''}</span>
+              <strong>${p2?.name || '?'}</strong>
+              <span style="font-size:.75rem;color:var(--text-muted);margin-left:.4rem">${p2?.tPoints || 0}pts</span>` : '<em style="color:var(--text-muted)">Bye</em>'}
+            </td>
+            <td>${resultBadge}</td>
+            <td>
+              ${m.result === null && isCurrentRound ? `
+              <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+                <button class="result-btn w1" onclick="setSwissResult(${m.id},'1-0')">W</button>
+                <button class="result-btn draw" onclick="setSwissResult(${m.id},'draw')">½</button>
+                <button class="result-btn w2" onclick="setSwissResult(${m.id},'0-1')">B</button>
+              </div>` : ''}
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function setSwissTab(ri) {
+  activeSwissRound = ri;
+  renderTournamentPage();
+}
+
+function abandonTournament() {
+  if (!confirm('Abandon this tournament? This cannot be undone.')) return;
+  state.tournament = null;
+  save();
+  toast('Tournament abandoned.', 'info');
+  renderTournamentPage();
+  renderDashboard();
+}
+
+// ==================== STANDINGS ====================
+function renderStandings() {
+  const container = document.getElementById('standingsContent');
+  if (!container) return;
+
+  const t = state.tournament;
+  if (!t) {
+    // Show global player stats
+    if (state.players.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="icon">📊</div><h3>No Data Yet</h3><p>Add players and run a tournament to see standings.</p></div>`;
+      return;
+    }
+
+    const sorted = [...state.players].sort((a,b) => b.wins - a.wins || b.rating - a.rating);
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-title">🌐 All-Time Player Stats</div>
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th class="rank">#</th>
+              <th>Player</th>
+              <th>Rating</th>
+              <th>W</th><th>D</th><th>L</th>
+              <th>Win %</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted.map((p, i) => {
+              const total = p.wins + p.losses + p.draws;
+              const wr = total > 0 ? Math.round(p.wins/total*100) : 0;
+              return `
+              <tr>
+                <td class="rank ${i===0?'top1':i===1?'top2':i===2?'top3':''}">${i===0?'👑':i+1}</td>
+                <td>
+                  <span style="margin-right:.5rem">${p.avatar}</span>
+                  ${p.title?`<span class="badge badge-gold">${p.title}</span> `:''}
+                  <strong>${p.name}</strong>
+                  <span style="margin-left:.4rem">${p.country}</span>
+                </td>
+                <td class="text-gold">${p.rating}</td>
+                <td class="text-green">${p.wins}</td>
+                <td style="color:var(--gold)">${p.draws}</td>
+                <td style="color:var(--red-bright)">${p.losses}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:.5rem">
+                    <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${wr}%"></div></div>
+                    <span style="font-size:.8rem">${wr}%</span>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...t.participants].sort((a,b) => b.tPoints - a.tPoints || b.tWins - a.tWins || b.rating - a.rating);
+
+  container.innerHTML = `
+  <div class="card">
+    <div class="card-title">🏆 ${t.name} — Live Standings</div>
+    <table class="standings-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Pts</th>
+          <th>W</th><th>D</th><th>L</th>
+          <th>Rating</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sorted.map((p, i) => `
+        <tr>
+          <td class="rank ${i===0?'top1':i===1?'top2':i===2?'top3':''}">${i===0?'👑':i+1}</td>
+          <td>
+            <span style="margin-right:.5rem">${p.avatar}</span>
+            ${p.title?`<span class="badge badge-gold">${p.title}</span> `:''}
+            <strong>${p.name}</strong>
+            <span style="margin-left:.3rem">${p.country}</span>
+          </td>
+          <td class="pts">${p.tPoints}</td>
+          <td class="text-green">${p.tWins}</td>
+          <td style="color:var(--gold)">${p.tDraws}</td>
+          <td style="color:var(--red-bright)">${p.tLosses}</td>
+          <td style="color:var(--text-secondary)">${p.rating}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  // Stats
+  document.getElementById('statPlayers').textContent = state.players.length;
+  document.getElementById('statTournaments').textContent = state.stats.tournamentsRun;
+  document.getElementById('statMatches').textContent = state.stats.matchesPlayed;
+  document.getElementById('statChampion').textContent = state.stats.champion || '—';
+
+  // Current tournament
+  const dtEl = document.getElementById('dashTournament');
+  const t = state.tournament;
+  if (t) {
+    const done = t.rounds.reduce((a, r) => a + r.matches.filter(m => m.result !== null).length, 0);
+    const total = t.rounds.reduce((a, r) => a + r.matches.length, 0);
+    dtEl.innerHTML = `
+      <div style="margin-bottom:1rem">
+        <div style="font-weight:700;font-size:1rem">${t.name}</div>
+        <div style="font-size:.8rem;color:var(--text-secondary);margin:.3rem 0">
+          ${t.format === 'swiss' ? '🔄 Swiss' : '🥊 Elimination'} · Round ${t.currentRound} · ${t.participants.length} players
+        </div>
+        <div class="flex-between" style="font-size:.8rem;margin-top:.5rem">
+          <span style="color:var(--text-secondary)">${done}/${total} matches done</span>
+          <span class="text-gold">${total > 0 ? Math.round(done/total*100) : 0}%</span>
+        </div>
+        <div class="progress-bar mt-1">
+          <div class="progress-fill" style="width:${total > 0 ? done/total*100 : 0}%"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="navigate('tournament')">View Tournament →</button>`;
+  } else {
+    dtEl.innerHTML = `<div class="empty-state" style="padding:2rem 1rem">
+      <div class="icon">♞</div>
+      <h3>No Active Tournament</h3>
+      <p>Set up a new tournament in the Tournament tab.</p>
+    </div>`;
+  }
+
+  // Top players
+  const tpEl = document.getElementById('dashTopPlayers');
+  const sorted = [...state.players].sort((a,b) => b.rating - a.rating).slice(0, 5);
+  if (sorted.length === 0) {
+    tpEl.innerHTML = `<div class="empty-state" style="padding:2rem 1rem"><div class="icon">♛</div><h3>No Players Yet</h3></div>`;
+  } else {
+    tpEl.innerHTML = sorted.map((p, i) => `
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:.85rem;font-weight:700;width:20px;color:${['#ffd700','#c0c0c0','#cd7f32'][i]||'var(--text-muted)'};text-align:center">${i+1}</span>
+        <span>${p.avatar}</span>
+        <span style="flex:1;font-weight:600;font-size:.9rem">${p.name}</span>
+        <span class="text-gold" style="font-weight:700">${p.rating}</span>
+        <span>${p.country}</span>
+      </div>`).join('');
+  }
+}
+
+// ==================== HISTORY ====================
+function renderHistory() {
+  const el = document.getElementById('historyContent');
+  if (state.history.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📜</div><h3>No Tournaments Completed</h3><p>Completed tournaments will appear here.</p></div>`;
+    return;
+  }
+
+  el.innerHTML = [...state.history].reverse().map(t => `
+    <div class="history-item mb-1" onclick="">
+      <div class="history-icon">🏆</div>
+      <div class="history-info">
+        <div class="history-name">${t.name}</div>
+        <div class="history-meta">
+          ${t.format === 'swiss' ? '🔄 Swiss' : '🥊 Elimination'} · ${t.time}
+          · ${t.participants?.length || 0} players
+          · Ended: ${t.endDate || t.startDate}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;color:var(--gold)">👑 ${t.winner}</div>
+        <div style="font-size:.75rem;color:var(--text-secondary)">${t.rounds?.length || 0} rounds</div>
+      </div>
+    </div>`).join('');
+}
+
+function clearHistory() {
+  if (!confirm('Clear all tournament history?')) return;
+  state.history = [];
+  save();
+  renderHistory();
+  toast('History cleared.', 'info');
+}
+
+// ==================== CONFETTI ====================
+function spawnConfetti() {
+  const colors = ['#f0c040','#3fb950','#388bfd','#f85149','#8b5cf6','#fff'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random()*100}vw;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6 + Math.random()*8}px;
+      height: ${6 + Math.random()*8}px;
+      border-radius: ${Math.random() > .5 ? '50%' : '2px'};
+      animation-duration: ${2 + Math.random()*2}s;
+      animation-delay: ${Math.random()*1}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ==================== BOARD DECO ====================
+function buildBoardDeco() {
+  const d = document.getElementById('boardDeco');
+  if (!d) return;
+  for (let i = 0; i < 64; i++) {
+    const s = document.createElement('span');
+    const row = Math.floor(i/8); const col = i % 8;
+    s.style.background = (row + col) % 2 === 0 ? '#fff' : '#000';
+    d.appendChild(s);
+  }
+}
+
+// ==================== SEED DEMO DATA ====================
+function seedDemoData() {
+  if (state.players.length > 0) return;
+  const demos = [
+    { name: 'Magnus Carlsen', rating: 2847, country: '🇳🇴', title: 'GM', wins: 12, losses: 2, draws: 4 },
+    { name: 'Fabiano Caruana', rating: 2804, country: '🇺🇸', title: 'GM', wins: 10, losses: 3, draws: 5 },
+    { name: 'Ding Liren', rating: 2780, country: '🇨🇳', title: 'GM', wins: 9, losses: 4, draws: 3 },
+    { name: 'Ian Nepomniachtchi', rating: 2771, country: '🇷🇺', title: 'GM', wins: 8, losses: 5, draws: 4 },
+    { name: 'Anish Giri', rating: 2768, country: '🇳🇱', title: 'GM', wins: 7, losses: 6, draws: 6 },
+    { name: 'Wesley So', rating: 2760, country: '🇺🇸', title: 'GM', wins: 6, losses: 6, draws: 5 },
+    { name: 'Levon Aronian', rating: 2752, country: '🇺🇸', title: 'GM', wins: 6, losses: 7, draws: 4 },
+    { name: 'Teimour Radjabov', rating: 2749, country: '🇦🇿', title: 'GM', wins: 5, losses: 8, draws: 6 },
+  ];
+  demos.forEach((d, i) => {
+    state.players.push({
+      id: Date.now() + i,
+      name: d.name, rating: d.rating, country: d.country, title: d.title,
+      avatar: AVATARS[i % AVATARS.length],
+      wins: d.wins, losses: d.losses, draws: d.draws, points: d.wins
+    });
+  });
+  save();
+}
+
+// ==================== INIT ====================
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+load();
+seedDemoData();
+updateBadges();
+buildBoardDeco();
+renderDashboard();
+renderPlayers();
+renderStandings();
+</script>
+</body>
+</html>
