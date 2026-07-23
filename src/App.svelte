@@ -5,6 +5,7 @@ let editingid = null;
 let tournamentName = "";
 let tournaments = [];
 let selectedPlayerIds = [];
+let matches=[];
 
 function addplayer () {
   if(playerName.trim() ==="") {
@@ -34,7 +35,7 @@ function createTournament(){
   if(tournamentName.trim() === ""){
     return;
   }
-  const selectedPlayers = players.filter((p) =>
+   const selectedPlayers = players.filter((p) =>
   selectedPlayerIds.includes(p.id)
 );
 tournaments =[
@@ -44,6 +45,47 @@ tournaments =[
 tournamentName ="";
 selectedPlayerIds=[];
 }
+function shuffleArray(array){
+  const arr=[...array];
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+ function startMatches(tournament){
+  const shuffled =shuffleArray(tournament.players);
+  const newMatches=[];
+  for(let i=0;i<shuffled.length-1;i+=2){
+    const player1=shuffled[i];
+    const player2=shuffled[i+1];
+    const winner =Math.random()< 0.5 ? player1 : player2;
+
+    newMatches.push({
+      id:Date.now()+1,
+      tournamentId :tournament.id,
+      player1:player1,
+      player2:player2,
+      winner:winner,
+    });
+  }
+  matches=[...matches,...newMatches];
+ }
+ function getRankings(){
+  const winCounts ={};
+
+  matches.forEach((match) =>{
+    const winnerId =match.winner.id;
+    if(!winCounts[winnerId]){
+      winCounts[winCountId]={player:match.winner,wins:0};
+    }
+   winCounts [winnerId].wins +=1;
+  });
+  const rankingArray =Object.values(winCounts);
+  rankingArray.sort((a,b) =>b.wins-a.wins);
+  return rankingArray;
+
+ }
 
 
 </script>
@@ -85,6 +127,26 @@ selectedPlayerIds=[];
 <li>{p.name}</li>
 {/each}
 </ul>
+<button on:click={()=>startMatches(tournament)}>start Matches</button>
 </li>
 {/each}
 </ul>
+<h2>match results</h2>
+<ul>
+{#each matches as match}
+<li>
+{match.player1.name} vs {match.player2.name}-winner:{match.winner.name}
+</li>
+{/each}
+</ul>
+<h2>final rankings</h2>
+<ol>
+{#each getRankings()as ranking ,index}
+<li>
+{#if index===0}{/if}
+{#if index===1}{/if}
+{#if index===2}{/if}
+{ranking.player.name}-{ranking.wins}wins
+</li>
+{/each}
+</ol>
