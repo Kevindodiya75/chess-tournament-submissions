@@ -50,17 +50,6 @@ npm run dev
 The application will run on the local development server.
 
 ## Project Structure
-chess-tournament-submissions/
-│
-├── src/
-│ ├── components/
-│ ├── routes/
-│ └── ...
-│
-├── public/
-├── package.json
-├── vite.config.js
-└── README.md
 ## Candidate Assignment Submission Guide
 
 Follow these steps to submit your assignment.
