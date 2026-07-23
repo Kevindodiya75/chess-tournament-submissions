@@ -46,7 +46,7 @@ tournamentName ="";
 selectedPlayerIds=[];
 }
 function deleteTournament(id){
-  tournament = tournament.filter((t)  =>t.id!==id);
+  tournament = tournaments.filter((t)  => t.id !==id);
 }
 function shuffleArray(array){
   const arr=[...array];
@@ -80,7 +80,7 @@ function shuffleArray(array){
   matches.forEach((match) =>{
     const winnerId =match.winner.id;
     if(!winCounts[winnerId]){
-      winCounts[winCountId]={player:match.winner,wins:0};
+      winCounts[winnerId]={player:match.winner,wins:0};
     }
    winCounts [winnerId].wins +=1;
   });
