@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Svelte + Vite
 
 This template should help get you started developing with Svelte in Vite.
@@ -41,3 +42,7 @@ If you have state that's important to retain within a component, consider creati
 import { writable } from 'svelte/store'
 export default writable(0)
 ```
+=======
+# chess-tournament
+Developed a **Chess Tournament Management System** using **Svelte + JavaScript. The application supports Player and Tournament CRUD operations, player selection, random match pairings, winner selection, automatic next-round generation, and displays Champion, Runner-up, and Third Place rankings through a responsive and user-friendly interface.**
+>>>>>>> 7970457cf7466a5c5326145fea854901a4264803
