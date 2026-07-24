@@ -1,78 +1,74 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
+A beginner-friendly web application for managing chess players, tournaments, matches, rankings, and dashboard statistics.
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- Add, edit, and delete players
+- Add, edit, and delete tournaments
+- Generate random first-round player pairings
+- Save players, tournaments, and matches in browser localStorage
+- View generated matches and their statuses
+- Calculate rankings from completed matches
+- View player, tournament, and match totals on a dashboard
+- Switch between pages using the built-in navigation bar
 
-## Step 2: Clone Your Fork
+## Technology Used
 
-Copy the URL of your fork and run:
+- Svelte
+- JavaScript
+- Vite
+- CSS
+- Browser localStorage
 
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
+## Installation
 
-Go to the project directory:
+1. Clone or download this project.
+2. Open a terminal in the project folder.
+3. Install dependencies:
 
-```bash
-cd repository-name
-```
+   ```bash
+   npm install
+   ```
 
-## Step 3: Create a New Branch
+4. Start the development server:
 
-Create a branch for your changes.
+   ```bash
+   npm run dev
+   ```
 
-```bash
-git checkout -b your-branch-name
-```
+## Build
 
-## Step 4: Work on the Assignment
-
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
+Create an optimized production build with:
 
 ```bash
-git add .
-git commit -m "Describe your changes"
+npm run build
 ```
 
-## Step 6: Push Your Branch
+## Folder Structure
 
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
+```text
+src/
+  components/       Reusable Svelte components
+  pages/            Main application pages
+  stores/           Shared Svelte stores
+  utils/            Storage, matching, and ranking helpers
+  assets/           Global styles and static assets
 ```
 
-## Step 7: Create a Pull Request
+## Screenshots
 
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Live link or demo video of the assignment
-5. Click **Create pull request**.
+Add screenshots of the dashboard, player management, tournament management, matches, and rankings pages here.
 
-Your submission is now ready for review.
+## Future Improvements
 
----
+- Assign registered players to tournaments through the interface
+- Record match results and winners
+- Add rounds beyond the first round
+- Add tournament formats such as knockout and round-robin
+- Add search and filtering
+- Add automated tests
 
-## Tips
+## Author
 
-- Create a new branch for every task.
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
+Madhavan G
