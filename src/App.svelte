@@ -388,6 +388,8 @@ let tournaments = $state([
 			: match.playerOneId
 	);
 	const thirdPlace = getThirdPlace(tournament);
+	
+
 
 tournaments = tournaments.map(item =>
 	item.id === tournamentId
@@ -487,7 +489,8 @@ tournaments = tournaments.map(item =>
 					...item,
 					status: "Completed",
 					championId: winnerIds[0],
-					runnerUpId: runnerUp
+					runnerUpId: runnerUp,
+					thirdPlaceId: getThirdPlace(item)
 			  }
 			: item
 	);
@@ -873,10 +876,10 @@ tournaments = tournaments.map(item =>
 
 <p>🥈 Runner-up :
 <strong>{getPlayerName(tournament.runnerUpId)}</strong></p>
-{#if tournament.thirdPlaceId}
+
 <p>🥉 Third Place :
 <strong>{getPlayerName(tournament.thirdPlaceId)}</strong></p>
-{/if}
+
 </section>
 
 {:else}
