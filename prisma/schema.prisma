@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  PLAYER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(PLAYER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tournaments   Tournament[] @relation("Organizer")
+  registrations Registration[]
+
+  player1Matches Match[] @relation("Player1")
+  player2Matches Match[] @relation("Player2")
+  wonMatches     Match[] @relation("Winner")
+}
+
+model Tournament {
+  id            String   @id @default(cuid())
+  name          String
+  location      String
+  startDate     DateTime
+  endDate       DateTime
+  description   String?
+
+  organizerId   String
+  organizer      User @relation("Organizer", fields: [organizerId], references: [id])
+
+  registrations Registration[]
+  matches       Match[]
+
+  createdAt DateTime @default(now())
+}
+
+model Registration {
+  id           String   @id @default(cuid())
+
+  userId        String
+  tournamentId  String
+
+  user          User        @relation(fields: [userId], references: [id])
+  tournament    Tournament  @relation(fields: [tournamentId], references: [id])
+
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, tournamentId])
+}
+
+model Match {
+  id String @id @default(cuid())
+
+  tournamentId String
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+
+  player1Id String
+  player1 User @relation("Player1", fields: [player1Id], references: [id])
+
+  player2Id String
+  player2 User @relation("Player2", fields: [player2Id], references: [id])
+
+  winnerId String?
+  winner User? @relation("Winner", fields: [winnerId], references: [id])
+
+  round Int
+
+  status String @default("Pending")
+
+  createdAt DateTime @default(now())
+}
+
+
+model Player {
+  id          String   @id @default(cuid())
+
+  fullName    String
+  fideId      String?  @unique
+  email       String?  @unique
+  phone       String?
+  rating      Int      @default(0)
+  country     String?
+  dateOfBirth DateTime?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
