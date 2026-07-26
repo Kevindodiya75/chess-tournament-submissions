@@ -41,6 +41,10 @@
         let arr = Tournament.Participants;
         let temp = [];
         let count = 0
+        if (arr.length < 2){
+            console.log("Too Few Patricipants.");
+            return
+        }
         if (arr.length == 2){
             let result = Match(arr[0],arr[1])
             let second = arr[0] === result ? arr[1] : arr[0]
@@ -197,6 +201,7 @@
         {/if}
     </div>
     <div class="rank">
+    <h2>Ranks of Tournaments</h2>
     {#if $Ranks.length > 0}
         {#each $Ranks as rank}
             {@const T = $Tournaments.find(u => u.id === Number(rank.Id))}
