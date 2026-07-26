@@ -1,42 +1,136 @@
-# sv
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+# Chess Tournament Management System
 
-## Creating a project
+## Features
 
-If you're seeing this, you've probably already done this step. Congrats!
+Participant Management
 
-```sh
-# create a new project
-npx sv create my-app
-```
+  * Add new participants.
+  * View all registered participants.
+  * Remove participants when necessary.
+  * Edit the registered participants.
 
-To recreate this project with the same configuration:
+Tournament Management
 
-```sh
-# recreate this project
-npx sv@0.16.5 create --template minimal --types jsdoc --install npm chess-tournament-management-system
-```
+  * Create new tournaments.
+  * Select participants for each tournament.
+  * Edit tournament.
+  * Delete tournament.
+  * Store tournament information locally.
 
-## Developing
+Automatic Match Generation
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+  * Randomly pair participants.
+  * Simulate match winners.
+  * Progress winners through each round until a champion is determined.
 
-```sh
+Results
+
+  * Display every round of the tournament.
+  * Show match pairings and winners.
+  * Delete tournament results if required.
+
+Rankings
+
+  * Display the final rankings after tournament completion.
+  * Show first, second, and third-place players.
+
+Local Storage
+
+  * Tournament, participant, result, and ranking data are stored using the browser's Local Storage, allowing data to persist across page refreshes.
+
+## Technologies Used
+
+SvelteKit
+Svelte Stores
+JavaScript
+HTML5
+CSS3
+Local Storage API
+
+## Project Structure
+
+src/
+│
+├── lib/
+│   ├── stores/
+│   │   ├── users.js
+│   │   ├── Tournament.js
+│   │   ├── Results.js
+│   │   └── ranking.js
+│   │
+│   └── nav-bar.svelte
+│
+├── routes/
+│   ├── +page.svelte
+|   ├── +layout.svelte
+│   ├── Participants/
+|   |   └── +page.svelte
+│   ├── Tournament/
+|   |   └── +page.svelte
+│   └── Result/
+|       └── +page.svelte
+│
+└── app.html
+
+## Installation
+
+1. Clone the repository.
+
+git clone https://github.com/Kishan626/chess-tournament-submissions.git
+
+2. Navigate to the project directory.
+
+cd chess-tournament-management-system
+
+3. Install dependencies.
+
+npm install
+
+4. Start the development server.
+
 npm run dev
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+5. Open the application in your browser.
 
-## Building
+http://localhost:5173
 
-To create a production version of your app:
+## Usage
 
-```sh
-npm run build
-```
+1. Add participants from the Participants page.
+2. Create a tournament and select participants.
+3. Open the Results page.
+4. Click Begin the Tournament.
+5. The system automatically:
 
-You can preview the production build with `npm run preview`.
+   * Creates match pairings.
+   * Simulates winners.
+   * Advances players through each round.
+   * Declares the final rankings.
+6. View the generated results and rankings.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Future Improvements
+
+* Swiss-system tournament support.
+* Round-robin tournament support.
+* Manual result entry.
+* Player ratings (ELO).
+* Authentication and user roles.
+* Database integration (MongoDB, PostgreSQL, etc.).
+* PDF result reports.
+* Tournament statistics and analytics.
+
+## Screenshots
+
+Add screenshots of the following pages:
+
+Home Page
+![home](images/home.png)
+Participants Page
+![participants](images/participants.png)
+Tournament Creation Page
+![tournament](images/tournament.png)
+Tournament Results
+![result](images/result.png)
+Rankings
+![ranks](images/ranks.png)
