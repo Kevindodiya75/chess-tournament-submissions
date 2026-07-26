@@ -169,12 +169,14 @@
 
 <Navbar />
 <main class="container">
-    {#each $Tournaments as Tournament}
-        <p>{Tournament.Name}</p>
+    {#each $Tournaments as Tournament, index}
+        <h2>Tournaments</h2>
+        <p>{index + 1}. {Tournament.Name}</p>
         <button onclick={() => Work(Tournament)}>Begin the Tournament</button>
     {/each}
     <div class="result">
     {#if $Results.length > 0 }
+    <h1>Results</h1>
     {#each $Results as result}
             {@const Tournament = $Tournaments.find(u => u.id === result.Id)}
         <h2>    {Tournament ? Tournament.Name : "Unknown"}
@@ -189,7 +191,6 @@
                 <p>{p1?.name} vs {p2?.name} → Winner: {w?.name}</p>
             {/each}
         {/each}
-        <button onclick={() => deleteRankResult(result.Id,result.Id)}>Delete</button>
     {/each}
     {:else}
             <p>No Result declared yet of any Tournaments.</p>
@@ -204,12 +205,111 @@
                     {@const user = $users.find(u => u.id === Number(Rank))}
                 <h3>{index+1} - {user?.name}</h3>
                 {/each}
-                
+            <button onclick={() => deleteRankResult(result.Id,result.Id)} class="btn delete">Delete the Result</button>
         {/each}
         {/if}
     </div>
 </main>
 
 <style>
+    .container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    font-family: Arial, Helvetica, sans-serif;
+}
 
+.container > p {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+    margin: 0.5rem 0 1rem;
+}
+
+button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.result,
+.rank {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.rank h2 {
+    margin-bottom: 1rem;
+    color: #1e3a8a;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0.5rem;
+}
+
+.result p {
+    margin: 0.4rem 0;
+    padding: 0.45rem 0.7rem;
+    background: #f8fafc;
+    border-left: 4px solid #2563eb;
+    border-radius: 6px;
+}
+
+.rank h3 {
+    margin: 0.5rem 0;
+    padding: 0.6rem;
+    background: #f9fafb;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.rank h3:nth-child(2) {
+    border-left: 5px solid gold;
+}
+
+.rank h3:nth-child(3) {
+    border-left: 5px solid silver;
+}
+
+.rank h3:nth-child(4) {
+    border-left: 5px solid #cd7f32;
+}
+
+.rank button {
+    margin-top: 1rem;
+    background: #dc2626;
+}
+
+.rank button:hover {
+    background: #b91c1c;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+
+    .result,
+    .rank {
+        padding: 1rem;
+    }
+
+    button {
+        width: 100%;
+    }
+}
 </style>

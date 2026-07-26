@@ -1,6 +1,6 @@
 import { writable  } from "svelte/store";
 
-const initialUsers = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('users') || '[]') : '[]';
+const initialUsers = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('users') || '[]') : [];
 
 const users = writable(initialUsers);
 

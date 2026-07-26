@@ -69,6 +69,7 @@
     </div>
     <div class="users">
         <div class="user-card">
+        <h2>Available Users</h2>
             <div class="heading">
                 <p>Name</p>
                 <p>Email</p>

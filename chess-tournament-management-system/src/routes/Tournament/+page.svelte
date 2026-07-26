@@ -60,6 +60,13 @@
         
         <input type="text" bind:value={Name} placeholder="Enter Tournament Name">
         <button onclick={createTour} class="btn add">Tournament</button>
+        <h3>Available players</h3>
+        <div class="details-head">
+            <p>Name</p>
+            <p>Email</p>
+            <p>Age</p>
+            <p>Select</p>
+        </div>
         {#each $users as user}
                 <div class="details">
                     <p>{user.name}</p>
@@ -71,8 +78,8 @@
     </div>
     <div class="show-tournament">
     {#if Tournaments }
-        {#each $Tournaments as Tournament}
-            <p>Tournament: {Tournament.Name}</p>
+        {#each $Tournaments as Tournament, index}
+            <p>{index+1}. Tournament: {Tournament.Name}</p>
             <p>
             Participants: 
                 {#each Tournament.Participants as ParticipantId}
@@ -112,4 +119,51 @@
         margin: 4px 0;
         color: #555;
     }
+    .details-head p{
+        display: inline-block;
+        width: 24%;
+        font-weight: 600;
+    }
+    .add-tournament,
+    .show-tournament{
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    input {
+        width: 20%;
+        padding: 10px;
+        margin: 8px 0;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 15px;
+    }
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+    .btn:hover{
+        opacity: 0.8;
+    }
+    .add{
+        background: #2563eb;
+    }
+    .edit{
+        background: #f59e0b;
+    }
+    .delete{
+        background: rgb(194, 7, 7);
+    }
+    .save {
+        background: #16a34a;
+        margin-top: 10px;
+    }
+
 </style>
