@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Player Management</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<h1>Player Management</h1>
+
+<form id="playerForm">
+
+    <input type="text" id="playerName" placeholder="Player Name" required>
+
+    <input type="number" id="age" placeholder="Age">
+
+    <input type="text" id="gender" placeholder="Gender">
+
+    <input type="email" id="email" placeholder="Email">
+
+    <input type="text" id="country" placeholder="Country">
+
+    <input type="number" id="rating" placeholder="Rating">
+
+    <button type="submit">Save Player</button>
+
+</form>
+
+<hr>
+
+<h2>Player List</h2>
+
+<table border="1">
+
+	<thead>
+	<tr>
+	    <th>ID</th>
+	    <th>Name</th>
+	    <th>Age</th>
+	    <th>Country</th>
+	    <th>Rating</th>
+	    <th>Actions</th>
+	</tr>
+	</thead>
+
+<tbody id="playerTable">
+
+</tbody>
+
+</table>
+
+<script src="/js/script.js"></script>
+
+</body>
+</html>
