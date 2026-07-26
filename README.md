@@ -1,81 +1,100 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
+A cross-platform mobile application for organizing and running chess tournaments — managing players, generating pairings, recording match results, and tracking standings — built with Flutter.
 
-## Step 1: Fork the Repository
+## Tech Stack
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- **Framework:** Flutter (Dart)
+- **State Management:** Riverpod
+- **Local Database:** SQLite (via `sqflite`)
+- **Platforms:** Android, iOS, Web
 
-## Step 2: Clone Your Fork
+## Features
 
-Copy the URL of your fork and run:
+- **Tournament Management** — create tournaments, configure formats, and view tournament details
+- **Player Management** — add players and manage tournament rosters
+- **Match Management** — generate pairings and record match results
+- **Rankings / Standings** — live leaderboard based on results
+- **Dashboard** — home screen overview of active tournaments and quick stats
+- **Local Persistence** — all data stored offline in a local SQLite database
 
-```bash
-git clone https://github.com/your-username/repository-name.git
+## Project Structure
+
+```
+lib/
+├── core/
+│   ├── routes.dart              # App navigation/route definitions
+│   └── theme.dart                # App-wide theming
+├── database/
+│   └── database_helper.dart     # SQLite setup, schema, and queries
+├── models/
+│   ├── match.dart
+│   ├── match_model.dart
+│   ├── player.dart
+│   ├── tournament.dart
+│   └── tournament_player.dart
+├── providers/
+│   ├── match_provider.dart      # Riverpod state for matches
+│   ├── player_provider.dart     # Riverpod state for players
+│   └── tournament_provider.dart # Riverpod state for tournaments
+├── screens/
+│   ├── home/
+│   │   └── home_screen.dart
+│   ├── match/
+│   │   └── match_screen.dart
+│   ├── player/
+│   │   ├── add_player_screen.dart
+│   │   └── player_list_screen.dart
+│   ├── ranking/
+│   │   └── ranking_screen.dart
+│   └── tournament/
+│       ├── add_tournament_screen.dart
+│       ├── manage_players_screen.dart
+│       ├── tournament_details_screen.dart
+│       └── tournament_list_screen.dart
+├── services/
+│   └── tournament_engine.dart   # Core tournament/pairing logic
+├── widgets/
+│   └── dashboard_card.dart      # Reusable dashboard UI component
+└── main.dart                     # App entry point
 ```
 
-Go to the project directory:
+
+## Getting Started
+
+### Prerequisites
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) installed and configured
+- Android Studio / Xcode (for mobile builds) or Chrome (for web)
+
+### Setup
 
 ```bash
-cd repository-name
+# Install dependencies
+flutter pub get
+
+# Run on a connected device or emulator
+flutter run
+
+# Run in Chrome (web)
+flutter run -d chrome
 ```
 
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
+### Build
 
 ```bash
-git checkout -b your-branch-name
+# Android
+flutter build apk
+
+# iOS
+flutter build ios
+
+# Web
+flutter build web
 ```
 
-## Step 4: Work on the Assignment
+## Status
 
-Complete the assigned task in your local repository and save your changes.
+complete
 
-or
 
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Instructions
-
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
