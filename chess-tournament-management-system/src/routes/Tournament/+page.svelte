@@ -54,7 +54,7 @@
 <Navbar />
 <main class="container">
     <div class="add-tournament">
-        <h2>Add Tournament</h2>
+        <h2>Create Tournament</h2>
             <p>Tournament Name: {Name}</p>
             <p>Participants: {Participants} </p>
         

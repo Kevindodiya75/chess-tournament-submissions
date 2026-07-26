@@ -58,7 +58,7 @@
 <Navbar />
 <main class="container">
     <div class="add-player">
-        <h2>Add User</h2>
+        <h2>Create User</h2>
         <p><strong>Preview:</strong> {name}, {email}, {age}</p>
         <input type="text" name="" id="" bind:value={name} placeholder="Enter Name">
         <input type="text" name="" id="" bind:value={email} placeholder="Enter Email">
