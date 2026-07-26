@@ -14,6 +14,21 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboard = ref.watch(dashboardProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final width = MediaQuery.of(context).size.width;
+
+    int crossAxisCount = 2;
+    double aspectRatio = 0.75;
+
+    if (width >= 1200) {
+      crossAxisCount = 4;
+      aspectRatio = 1.35;
+    } else if (width >= 700) {
+      crossAxisCount = 2;
+      aspectRatio = 1.0;
+    } else {
+      crossAxisCount = 2;
+      aspectRatio = 0.75;
+    }
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(140),
@@ -79,152 +94,161 @@ class DashboardScreen extends ConsumerWidget {
         ),
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 0.75,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
                 children: [
-                  dashboard.when(
-                    data: (stats) => DashboardCard(
-                      icon: Icons.people,
-                      title: "Players",
-                      value: stats.totalPlayers.toString(),
-                      color: Colors.blue,
+                  const SizedBox(height: 30),
+                  GridView.count(
+                    crossAxisCount: crossAxisCount,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: aspectRatio,
+                    children: [
+                      dashboard.when(
+                        data: (stats) => DashboardCard(
+                          icon: Icons.people,
+                          title: "Players",
+                          value: stats.totalPlayers.toString(),
+                          color: Colors.blue,
+                        ),
+                        loading: () => const DashboardCard(
+                          icon: Icons.people,
+                          title: "Players",
+                          value: "...",
+                          color: Colors.blue,
+                        ),
+                        error: (_, __) => const DashboardCard(
+                          icon: Icons.people,
+                          title: "Players",
+                          value: "0",
+                          color: Colors.blue,
+                        ),
+                      ),
+
+                      dashboard.when(
+                        data: (stats) => DashboardCard(
+                          icon: Icons.emoji_events,
+                          title: "Tournaments",
+                          value: stats.totalTournaments.toString(),
+                          color: Colors.orange,
+                        ),
+                        loading: () => const DashboardCard(
+                          icon: Icons.emoji_events,
+                          title: "Tournaments",
+                          value: "...",
+                          color: Colors.orange,
+                        ),
+                        error: (_, __) => const DashboardCard(
+                          icon: Icons.emoji_events,
+                          title: "Tournaments",
+                          value: "0",
+                          color: Colors.orange,
+                        ),
+                      ),
+
+                      dashboard.when(
+                        data: (stats) => DashboardCard(
+                          icon: Icons.sports,
+                          title: "Matches",
+                          value: stats.totalMatches.toString(),
+                          color: Colors.green,
+                        ),
+                        loading: () => const DashboardCard(
+                          icon: Icons.sports,
+                          title: "Matches",
+                          value: "...",
+                          color: Colors.green,
+                        ),
+                        error: (_, __) => const DashboardCard(
+                          icon: Icons.sports,
+                          title: "Matches",
+                          value: "0",
+                          color: Colors.green,
+                        ),
+                      ),
+
+                      dashboard.when(
+                        data: (stats) => DashboardCard(
+                          icon: Icons.schedule,
+                          title: "Pending",
+                          value: stats.pendingMatches.toString(),
+                          color: Colors.red,
+                        ),
+                        loading: () => const DashboardCard(
+                          icon: Icons.schedule,
+                          title: "Pending",
+                          value: "...",
+                          color: Colors.red,
+                        ),
+                        error: (_, __) => const DashboardCard(
+                          icon: Icons.schedule,
+                          title: "Pending",
+                          value: "0",
+                          color: Colors.red,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    width: width > 700 ? 350 : double.infinity,
+                    
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const PlayerScreen(),
+                          ),
+                        );
+
+                        ref.invalidate(dashboardProvider);
+                      },
+                      icon: const Icon(Icons.people),
+                      label: const Text("Manage Players"),
                     ),
-                    loading: () => const DashboardCard(
-                      icon: Icons.people,
-                      title: "Players",
-                      value: "...",
-                      color: Colors.blue,
-                    ),
-                    error: (_, __) => const DashboardCard(
-                      icon: Icons.people,
-                      title: "Players",
-                      value: "0",
-                      color: Colors.blue,
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: width > 700 ? 350 : double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const TournamentScreen(),
+                          ),
+                        );
+
+                        ref.invalidate(dashboardProvider);
+                      },
+                      icon: const Icon(Icons.emoji_events),
+                      label: const Text("Manage Tournaments"),
                     ),
                   ),
 
-                  dashboard.when(
-                    data: (stats) => DashboardCard(
-                      icon: Icons.emoji_events,
-                      title: "Tournaments",
-                      value: stats.totalTournaments.toString(),
-                      color: Colors.orange,
-                    ),
-                    loading: () => const DashboardCard(
-                      icon: Icons.emoji_events,
-                      title: "Tournaments",
-                      value: "...",
-                      color: Colors.orange,
-                    ),
-                    error: (_, __) => const DashboardCard(
-                      icon: Icons.emoji_events,
-                      title: "Tournaments",
-                      value: "0",
-                      color: Colors.orange,
+                  const SizedBox(height: 30),
+
+                  Text(
+                    "Built with Flutter ♟",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Theme.of(context).hintColor,
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
                     ),
                   ),
 
-                  dashboard.when(
-                    data: (stats) => DashboardCard(
-                      icon: Icons.sports,
-                      title: "Matches",
-                      value: stats.totalMatches.toString(),
-                      color: Colors.green,
-                    ),
-                    loading: () => const DashboardCard(
-                      icon: Icons.sports,
-                      title: "Matches",
-                      value: "...",
-                      color: Colors.green,
-                    ),
-                    error: (_, __) => const DashboardCard(
-                      icon: Icons.sports,
-                      title: "Matches",
-                      value: "0",
-                      color: Colors.green,
-                    ),
-                  ),
-
-                  dashboard.when(
-                    data: (stats) => DashboardCard(
-                      icon: Icons.schedule,
-                      title: "Pending",
-                      value: stats.pendingMatches.toString(),
-                      color: Colors.red,
-                    ),
-                    loading: () => const DashboardCard(
-                      icon: Icons.schedule,
-                      title: "Pending",
-                      value: "...",
-                      color: Colors.red,
-                    ),
-                    error: (_, __) => const DashboardCard(
-                      icon: Icons.schedule,
-                      title: "Pending",
-                      value: "0",
-                      color: Colors.red,
-                    ),
-                  ),
+                  const SizedBox(height: 20),
                 ],
               ),
-              const SizedBox(height: 30),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const PlayerScreen()),
-                    );
-
-                    ref.invalidate(dashboardProvider);
-                  },
-                  icon: const Icon(Icons.people),
-                  label: const Text("Manage Players"),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const TournamentScreen(),
-                      ),
-                    );
-
-                    ref.invalidate(dashboardProvider);
-                  },
-                  icon: const Icon(Icons.emoji_events),
-                  label: const Text("Manage Tournaments"),
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              Text(
-                "Built with Flutter ♟",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Theme.of(context).hintColor,
-                  fontSize: 13,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-            ],
+            ),
           ),
         ),
       ),

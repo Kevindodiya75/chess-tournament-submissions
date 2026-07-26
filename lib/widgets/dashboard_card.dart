@@ -17,6 +17,7 @@ class DashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final width = MediaQuery.of(context).size.width;
 
     return TweenAnimationBuilder<double>(
       duration: const Duration(milliseconds: 600),
@@ -56,15 +57,15 @@ class DashboardCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(width > 700 ? 12 : 16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
-                  radius: 24,
+                  radius: width > 700 ? 22 : 24,
                   backgroundColor: color.withOpacity(0.15),
-                  child: Icon(icon, color: color, size: 26),
+                  child: Icon(icon, color: color, size: width > 700 ? 24 : 26),
                 ),
 
                 const SizedBox(height: 12),
@@ -72,7 +73,7 @@ class DashboardCard extends StatelessWidget {
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: width > 700 ? 24 : 28,
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : Colors.black,
                   ),
