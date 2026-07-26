@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+/* Base app-wide tweaks. Component-level styling stays in Tailwind classes,
+   this file is only for the handful of things that don't belong in a class list. */
+
+:root {
+	color-scheme: light;
+}
+
+body {
+	@apply bg-slate-50 text-slate-900 antialiased;
+}

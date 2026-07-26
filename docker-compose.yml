@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chess_tournament_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/chess_tournament_db?schema=public
+      # Both required — set these in a .env file next to this compose file
+      # (docker compose reads it automatically) or your deployment
+      # platform's secrets manager. No fallback defaults on purpose: a
+      # published default secret in this file would be just as forgeable
+      # as having no secret at all, for anyone who deploys without
+      # overriding it.
+      AUTH_SECRET: "${AUTH_SECRET:?Set AUTH_SECRET — generate one with: openssl rand -hex 32}"
+      ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:?Set ADMIN_PASSWORD_HASH — generate one with: node scripts/generate-password-hash.mjs 'your-password'}"
+    ports:
+      - '3000:3000'
+
+volumes:
+  db_data:

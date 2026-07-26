@@ -1,0 +1,91 @@
+// This is your Prisma schema file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?  @unique
+  rating    Int // starting Elo-style rating, required at creation
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participations TournamentPlayer[]
+  whiteMatches   Match[]             @relation("WhitePlayer")
+  blackMatches   Match[]             @relation("BlackPlayer")
+
+  @@map("players")
+}
+
+model Tournament {
+  id           String           @id @default(cuid())
+  name         String
+  description  String?
+  status       TournamentStatus @default(DRAFT)
+  totalRounds  Int // fixed by the organizer at creation, not adjustable later
+  currentRound Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  participants TournamentPlayer[]
+  matches      Match[]
+
+  @@map("tournaments")
+}
+
+// A player's participation in one specific tournament. This is where Swiss
+// points live — points belong to a (player, tournament) pair, not to the
+// player globally, so this can't be Prisma's implicit many-to-many table.
+model TournamentPlayer {
+  id           String   @id @default(cuid())
+  tournamentId String
+  playerId     String
+  points       Float    @default(0)
+  joinedAt     DateTime @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  player     Player     @relation(fields: [playerId], references: [id], onDelete: Restrict)
+
+  // a player can only be entered into a given tournament once
+  @@unique([tournamentId, playerId])
+  @@map("tournament_players")
+}
+
+model Match {
+  id            String      @id @default(cuid())
+  tournamentId  String
+  round         Int
+  whitePlayerId String
+  blackPlayerId String? // null means this player drew a bye for the round
+  result        MatchResult
+  playedAt      DateTime    @default(now())
+
+  tournament  Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  whitePlayer Player     @relation("WhitePlayer", fields: [whitePlayerId], references: [id], onDelete: Restrict)
+  blackPlayer Player?    @relation("BlackPlayer", fields: [blackPlayerId], references: [id], onDelete: Restrict)
+
+  // the match engine always looks up "matches so far this round" and
+  // "has this pairing happened before", so both get an index
+  @@index([tournamentId, round])
+  @@map("matches")
+}
+
+enum TournamentStatus {
+  DRAFT // organizer is still adding players
+  IN_PROGRESS // rounds are being generated/played
+  COMPLETED
+}
+
+enum MatchResult {
+  WHITE_WIN
+  BLACK_WIN
+  DRAW
+  BYE
+}
+
