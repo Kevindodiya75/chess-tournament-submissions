@@ -1,6 +1,7 @@
 <script>
     import Tournaments from "$lib/stores/Tournament";
     import users from "$lib/stores/users";
+    import Navbar from '$lib/nav-bar.svelte'
 
     let Name = $state();
     let Participants = $state([]);
@@ -50,6 +51,7 @@
 
 </script>
 
+<Navbar />
 <main class="container">
     <div class="add-tournament">
         <h2>Add Tournament</h2>

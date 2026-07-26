@@ -1,13 +1,13 @@
 import { writable } from "svelte/store";
 
-const initialResult = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('Results') || '[]') : '[]';
+const initialResult = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('Ranks') || '[]') : '[]';
 
-const Results = writable(initialResult);
+const Ranks = writable(initialResult);
 
-Results.subscribe((value) => {
+Ranks.subscribe((value) => {
     if (typeof localStorage !== 'undefined'){
-        localStorage.setItem('Results', JSON.stringify(value))
+        localStorage.setItem('Ranks', JSON.stringify(value))
     }
 });
 
-export default Results;
+export default Ranks;

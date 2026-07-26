@@ -1,5 +1,6 @@
 <script>
     import users from "$lib/stores/users";
+    import Navbar from '$lib/nav-bar.svelte'
 
     let name = $state();
     let email = $state();
@@ -51,9 +52,10 @@
         return list;
         });
     }
-
 </script>
 
+
+<Navbar />
 <main class="container">
     <div class="add-player">
         <h2>Add User</h2>
