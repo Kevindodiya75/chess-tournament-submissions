@@ -1,15 +1,27 @@
 <script>
 	import TournamentForm from './TournamentForm.svelte';
 	import TournamentList from './TournamentList.svelte';
+	import MatchBoard from './MatchBoard.svelte';
+	import { createTournamentMatches } from '../lib/tournament.js';
 
-	let { players, tournaments = $bindable([]) } = $props();
+	let {
+		players,
+		tournaments = $bindable([])
+	} = $props();
 
 	let tournamentName = $state('');
 	let tournamentDate = $state('');
 	let selectedPlayerIds = $state([]);
 	let editingId = $state(null);
+	let activeTournamentId = $state(null);
 	let message = $state('');
 	let messageType = $state('success');
+
+	let activeTournament = $derived(
+		tournaments.find(
+			(tournament) => tournament.id === activeTournamentId
+		)
+	);
 
 	function clearTournamentForm() {
 		tournamentName = '';
@@ -92,12 +104,82 @@
 	}
 
 	function editTournament(tournament) {
+		if (tournament.status === 'Completed') {
+			showMessage(
+				'A completed tournament cannot be edited.',
+				'error'
+			);
+			return;
+		}
+
 		tournamentName = tournament.name;
 		tournamentDate = tournament.date;
 		selectedPlayerIds = [...tournament.playerIds];
 		editingId = tournament.id;
 
 		showMessage(`Editing ${tournament.name}`);
+	}
+
+	function startTournament(tournament) {
+		const selectedPlayers = tournament.playerIds
+			.map((playerId) =>
+				players.find((player) => player.id === playerId)
+			)
+			.filter(Boolean);
+
+		if (selectedPlayers.length !== 4) {
+			showMessage(
+				'The tournament must contain four available players.',
+				'error'
+			);
+			return;
+		}
+
+		const shouldStart = confirm(
+			`Start ${tournament.name}? Match winners will be selected randomly.`
+		);
+
+		if (!shouldStart) {
+			return;
+		}
+
+		try {
+			const result = createTournamentMatches(
+				selectedPlayers,
+				tournament.id
+			);
+
+			tournaments = tournaments.map((item) =>
+				item.id === tournament.id
+					? {
+							...item,
+							status: 'Completed',
+							matches: result.matches,
+							rankings: result.rankings
+						}
+					: item
+			);
+
+			if (editingId === tournament.id) {
+				clearTournamentForm();
+			}
+
+			activeTournamentId = tournament.id;
+
+			showMessage(
+				'Tournament completed and match results recorded.'
+			);
+		} catch (error) {
+			showMessage(error.message, 'error');
+		}
+	}
+
+	function openMatches(tournamentId) {
+		activeTournamentId = tournamentId;
+	}
+
+	function closeMatches() {
+		activeTournamentId = null;
 	}
 
 	function deleteTournament(tournamentId) {
@@ -123,6 +205,10 @@
 
 		if (editingId === tournamentId) {
 			clearTournamentForm();
+		}
+
+		if (activeTournamentId === tournamentId) {
+			activeTournamentId = null;
 		}
 
 		showMessage('Tournament deleted successfully.');
@@ -168,5 +254,14 @@
 		{players}
 		{editTournament}
 		{deleteTournament}
+		{startTournament}
+		{openMatches}
 	/>
+
+	{#if activeTournament}
+		<MatchBoard
+			tournament={activeTournament}
+			{closeMatches}
+		/>
+	{/if}
 </section>

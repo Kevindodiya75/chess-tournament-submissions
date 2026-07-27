@@ -1,5 +1,12 @@
 <script>
-	let { tournaments, players, editTournament, deleteTournament } = $props();
+	let {
+		tournaments,
+		players,
+		editTournament,
+		deleteTournament,
+		startTournament,
+		openMatches
+	} = $props();
 
 	function getPlayerName(playerId) {
 		const player = players.find((item) => item.id === playerId);
@@ -50,7 +57,7 @@
 
 						<td>
 							<div class="player-tags">
-								{#each tournament.playerIds as playerId}
+								{#each tournament.playerIds as playerId (playerId)}
 									<span class="player-tag">
 										{getPlayerName(playerId)}
 									</span>
@@ -59,20 +66,41 @@
 						</td>
 
 						<td>
-							<span class="status-badge">
+							<span
+								class="status-badge"
+								class:completed={tournament.status === 'Completed'}
+							>
 								{tournament.status}
 							</span>
 						</td>
 
 						<td>
 							<div class="table-actions">
-								<button
-									class="edit-button"
-									type="button"
-									onclick={() => editTournament(tournament)}
-								>
-									Edit
-								</button>
+								{#if tournament.status === 'Upcoming'}
+									<button
+										class="start-button"
+										type="button"
+										onclick={() => startTournament(tournament)}
+									>
+										Start
+									</button>
+
+									<button
+										class="edit-button"
+										type="button"
+										onclick={() => editTournament(tournament)}
+									>
+										Edit
+									</button>
+								{:else}
+									<button
+										class="view-button"
+										type="button"
+										onclick={() => openMatches(tournament.id)}
+									>
+										View Matches
+									</button>
+								{/if}
 
 								<button
 									class="delete-button"
