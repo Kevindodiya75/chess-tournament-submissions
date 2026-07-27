@@ -2,6 +2,9 @@
 
 A simple web application for managing chess players and tournaments. The application supports player management, tournament management, random match generation, match results, final rankings and browser-based data storage.
 
+## Live Demo
+
+[Open the Live Chess Tournament Management System](https://chess-tournament-manager.netlify.app/)
 
 ## Features
 
