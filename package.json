@@ -13,8 +13,8 @@
 		"test": "node --experimental-strip-types --test src/lib/server/services/match-engine.service.test.ts src/lib/server/services/ranking.service.test.ts src/lib/server/auth.test.ts"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-node": "^5.5.7",
-		"@sveltejs/kit": "^2.63.0",
+		"@sveltejs/adapter-node": "^0.0.18",
+		"@sveltejs/kit": "^0.0.30",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@tailwindcss/vite": "^4.3.2",
 		"@types/node": "^26.1.0",
@@ -28,7 +28,8 @@
 	},
 	"dependencies": {
 		"@prisma/adapter-pg": "^7.8.0",
-		"@prisma/client": "^7.8.0",
+		"@prisma/client": "^7.9.0",
+		"dotenv": "^17.4.2",
 		"pg": "^8.22.0",
 		"zod": "^4.4.3"
 	}

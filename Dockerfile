@@ -19,7 +19,7 @@ COPY . .
 # get through the build. These are build-time-only placeholders; real
 # values are injected at container start via docker-compose's
 # `environment:` block and completely replace these.
-ENV DATABASE_URL="postgresql://user:password@localhost:5432/build_placeholder"
+ENV DATABASE_URL="postgresql://neondb_owner:npg_Oio45GKrxnBQ@ep-snowy-forest-azye699i-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
 ENV AUTH_SECRET="build-time-placeholder-never-used-at-runtime"
 
 RUN npm run build
