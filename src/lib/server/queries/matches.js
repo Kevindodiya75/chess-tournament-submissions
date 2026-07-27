@@ -23,8 +23,9 @@ export function getCurrentRound(tournamentId) {
 }
 
 export function generateRoundMatches(tournamentId) {
-	// Execute everything in a single transaction
-	const runTransaction = db.transaction(() => {
+	// Execute everything in a single transaction manually
+	db.exec('BEGIN TRANSACTION');
+	try {
 		// 1. Fetch tournament
 		const getTournament = db.prepare('SELECT * FROM tournaments WHERE id = ?');
 		const tournament = getTournament.get(tournamentId);
@@ -125,10 +126,12 @@ export function generateRoundMatches(tournamentId) {
 			updateStatus.run(tournamentId);
 		}
 
+		db.exec('COMMIT');
 		return nextRound;
-	});
-
-	return runTransaction();
+	} catch (error) {
+		db.exec('ROLLBACK');
+		throw error;
+	}
 }
 
 export function completeTournament(tournamentId) {
