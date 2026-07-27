@@ -75,6 +75,20 @@ export function generateRoundMatches(tournamentId) {
 			SET losses = losses + 1 
 			WHERE tournament_id = ? AND player_id = ?
 		`);
+		const updatePlayerRating = db.prepare(`
+			UPDATE players 
+			SET rating = ? 
+			WHERE id = ?
+		`);
+
+		// Helper to calculate new ELO ratings
+		const calculateElo = (ratingW, ratingL) => {
+			const expectedW = 1 / (1 + Math.pow(10, (ratingL - ratingW) / 400));
+			const kFactor = 32;
+			const newW = Math.round(ratingW + kFactor * (1 - expectedW));
+			const newL = Math.round(ratingL + kFactor * (0 - (1 - expectedW)));
+			return { newW, newL: Math.max(100, newL) }; // Min rating of 100
+		};
 
 		// 5. Walk through and pair
 		for (let i = 0; i < shuffled.length; i += 2) {
@@ -84,12 +98,19 @@ export function generateRoundMatches(tournamentId) {
 				const p2 = shuffled[i+1];
 				// Play simulated match (random winner)
 				const p1Wins = Math.random() < 0.5;
-				const winnerId = p1Wins ? p1.player_id : p2.player_id;
-				const loserId = p1Wins ? p2.player_id : p1.player_id;
+				const winner = p1Wins ? p1 : p2;
+				const loser = p1Wins ? p2 : p1;
 
-				insertMatch.run(tournamentId, p1.player_id, p2.player_id, winnerId, nextRound);
-				incrementWin.run(tournamentId, winnerId);
-				incrementLoss.run(tournamentId, loserId);
+				// Calculate new ratings
+				const { newW, newL } = calculateElo(winner.rating, loser.rating);
+
+				insertMatch.run(tournamentId, p1.player_id, p2.player_id, winner.player_id, nextRound);
+				incrementWin.run(tournamentId, winner.player_id);
+				incrementLoss.run(tournamentId, loser.player_id);
+				
+				// Update ratings in players table
+				updatePlayerRating.run(newW, winner.player_id);
+				updatePlayerRating.run(newL, loser.player_id);
 			} else {
 				// Bye round for odd player
 				const byePlayer = shuffled[i];
