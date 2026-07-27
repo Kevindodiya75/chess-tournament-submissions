@@ -210,7 +210,7 @@
                     {@const user = $users.find(u => u.id === Number(Rank))}
                 <h3>{index+1} - {user?.name}</h3>
                 {/each}
-            <button onclick={() => deleteRankResult(result.Id,result.Id)} class="btn delete">Delete the Result</button>
+            <button onclick={() => deleteRankResult(rank.Id,rank.Id)} class="btn delete">Delete the Result</button>
         {/each}
         {/if}
     </div>

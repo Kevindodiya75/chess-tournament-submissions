@@ -60,9 +60,9 @@
     <div class="add-player">
         <h2>Create User</h2>
         <p><strong>Preview:</strong> {name}, {email}, {age}</p>
-        <input type="text" name="" id="" bind:value={name} placeholder="Enter Name">
-        <input type="text" name="" id="" bind:value={email} placeholder="Enter Email">
-        <input type="number" name="" id="" bind:value={age} placeholder="Enter age">
+        <input type="text"  bind:value={name} placeholder="Enter Name">
+        <input type="email" bind:value={email} placeholder="Enter Email">
+        <input type="number" bind:value={age} placeholder="Enter age">
 
         <button type="submit" class="btn add" onclick={addUser}>Add User</button>
 
