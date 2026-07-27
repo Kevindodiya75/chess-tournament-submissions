@@ -1,0 +1,9 @@
+{
+  "name": "chess-tournament-submissions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Template repository for chess tournament assignment submissions",
+  "scripts": {
+    "build": "rm -rf dist && cp -r public dist"
+  }
+}
