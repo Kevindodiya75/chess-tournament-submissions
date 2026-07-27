@@ -1,17 +1,26 @@
 <script>
-	let players = $state([]);
+	import PlayerForm from './PlayerForm.svelte';
+	import PlayerList from './PlayerList.svelte';
+
+	let { players = $bindable([]) } = $props();
 
 	let name = $state('');
 	let email = $state('');
 	let rating = $state('');
 	let editingId = $state(null);
 	let message = $state('');
+	let messageType = $state('success');
 
 	function clearForm() {
 		name = '';
 		email = '';
 		rating = '';
 		editingId = null;
+	}
+
+	function showMessage(text, type = 'success') {
+		message = text;
+		messageType = type;
 	}
 
 	function savePlayer(event) {
@@ -22,7 +31,7 @@
 		const numericRating = Number(rating);
 
 		if (!cleanName || !cleanEmail || numericRating < 1) {
-			message = 'Please enter valid player details.';
+			showMessage('Please enter valid player details.', 'error');
 			return;
 		}
 
@@ -33,7 +42,7 @@
 		);
 
 		if (emailAlreadyExists) {
-			message = 'A player with this email already exists.';
+			showMessage('A player with this email already exists.', 'error');
 			return;
 		}
 
@@ -50,7 +59,7 @@
 			);
 
 			clearForm();
-			message = 'Player updated successfully.';
+			showMessage('Player updated successfully.');
 			return;
 		}
 
@@ -64,7 +73,7 @@
 		players = [...players, newPlayer];
 
 		clearForm();
-		message = 'Player added successfully.';
+		showMessage('Player added successfully.');
 	}
 
 	function editPlayer(player) {
@@ -72,7 +81,8 @@
 		email = player.email;
 		rating = player.rating;
 		editingId = player.id;
-		message = `Editing ${player.name}`;
+
+		showMessage(`Editing ${player.name}`);
 	}
 
 	function deletePlayer(playerId) {
@@ -94,12 +104,12 @@
 			clearForm();
 		}
 
-		message = 'Player deleted successfully.';
+		showMessage('Player deleted successfully.');
 	}
 
 	function cancelEdit() {
 		clearForm();
-		message = 'Editing cancelled.';
+		showMessage('Editing cancelled.');
 	}
 </script>
 
@@ -115,106 +125,20 @@
 		</span>
 	</div>
 
-	<form class="player-form" onsubmit={savePlayer}>
-		<div class="form-group">
-			<label for="player-name">Player Name</label>
-			<input
-				id="player-name"
-				type="text"
-				placeholder="Enter player name"
-				bind:value={name}
-				required
-			/>
-		</div>
-
-		<div class="form-group">
-			<label for="player-email">Email Address</label>
-			<input
-				id="player-email"
-				type="email"
-				placeholder="Enter email address"
-				bind:value={email}
-				required
-			/>
-		</div>
-
-		<div class="form-group">
-			<label for="player-rating">Chess Rating</label>
-			<input
-				id="player-rating"
-				type="number"
-				min="1"
-				placeholder="Example: 1200"
-				bind:value={rating}
-				required
-			/>
-		</div>
-
-		<div class="form-actions">
-			<button class="primary-button" type="submit">
-				{editingId === null ? 'Add Player' : 'Update Player'}
-			</button>
-
-			{#if editingId !== null}
-				<button class="secondary-button" type="button" onclick={cancelEdit}>
-					Cancel
-				</button>
-			{/if}
-		</div>
-	</form>
+	<PlayerForm
+		bind:name
+		bind:email
+		bind:rating
+		{editingId}
+		{savePlayer}
+		{cancelEdit}
+	/>
 
 	{#if message}
-		<p class="message">{message}</p>
+		<p class="message" class:error={messageType === 'error'}>
+			{message}
+		</p>
 	{/if}
 
-	<div class="table-container">
-		{#if players.length === 0}
-			<div class="empty-state">
-				<h3>No players added</h3>
-				<p>Add your first chess player using the form above.</p>
-			</div>
-		{:else}
-			<table>
-				<thead>
-					<tr>
-						<th>No.</th>
-						<th>Name</th>
-						<th>Email</th>
-						<th>Rating</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-
-				<tbody>
-					{#each players as player, index (player.id)}
-						<tr>
-							<td>{index + 1}</td>
-							<td class="player-name">{player.name}</td>
-							<td>{player.email}</td>
-							<td>{player.rating}</td>
-							<td>
-								<div class="table-actions">
-									<button
-										class="edit-button"
-										type="button"
-										onclick={() => editPlayer(player)}
-									>
-										Edit
-									</button>
-
-									<button
-										class="delete-button"
-										type="button"
-										onclick={() => deletePlayer(player.id)}
-									>
-										Delete
-									</button>
-								</div>
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		{/if}
-	</div>
+	<PlayerList {players} {editPlayer} {deletePlayer} />
 </section>

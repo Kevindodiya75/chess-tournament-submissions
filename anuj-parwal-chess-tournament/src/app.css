@@ -294,3 +294,167 @@ th {
 		flex: 1;
 	}
 }
+
+.panel + .panel {
+	margin-top: 28px;
+}
+
+.tournament-form {
+	padding: 24px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+}
+
+.tournament-fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+}
+
+.player-selection {
+	margin-top: 24px;
+}
+
+.selection-heading {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 16px;
+	flex-wrap: wrap;
+}
+
+.selection-heading h3 {
+	margin: 0 0 6px;
+	font-size: 18px;
+	color: #0f172a;
+}
+
+.selection-heading p {
+	margin: 0;
+	color: #64748b;
+	font-size: 14px;
+}
+
+.selection-count {
+	padding: 6px 14px;
+	color: #1d4ed8;
+	font-size: 13px;
+	font-weight: 600;
+	background: #dbeafe;
+	border-radius: 20px;
+}
+
+.player-selection-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 12px;
+}
+
+.player-option {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 16px;
+	background: white;
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.player-option:hover {
+	border-color: #3b82f6;
+	box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+}
+
+.player-option input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+	cursor: pointer;
+	accent-color: #3b82f6;
+}
+
+.player-option input:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.player-option span {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.player-option strong {
+	color: #1e293b;
+	font-size: 15px;
+}
+
+.player-option small {
+	color: #64748b;
+	font-size: 13px;
+}
+
+.selection-warning {
+	padding: 16px;
+	color: #9a3412;
+	background: #ffedd5;
+	border-radius: 8px;
+	font-weight: 500;
+}
+
+.tournament-actions {
+	margin-top: 24px;
+	padding-top: 20px;
+	border-top: 1px dashed #cbd5e1;
+}
+
+.primary-button:disabled {
+	cursor: not-allowed;
+	background: #94a3b8;
+	opacity: 0.8;
+}
+
+.message.error {
+	color: #991b1b;
+	background: #fee2e2;
+}
+
+.tournament-name {
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.player-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.player-tag {
+	padding: 6px 10px;
+	color: #334155;
+	font-size: 13px;
+	font-weight: 500;
+	background: #f1f5f9;
+	border-radius: 6px;
+}
+
+.status-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 12px;
+	color: #854d0e;
+	font-size: 12px;
+	font-weight: 600;
+	background: #fef08a;
+	border-radius: 20px;
+}
+
+@media (max-width: 750px) {
+	.tournament-fields {
+		grid-template-columns: 1fr;
+	}
+}

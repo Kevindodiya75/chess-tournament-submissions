@@ -1,0 +1,172 @@
+<script>
+	import TournamentForm from './TournamentForm.svelte';
+	import TournamentList from './TournamentList.svelte';
+
+	let { players, tournaments = $bindable([]) } = $props();
+
+	let tournamentName = $state('');
+	let tournamentDate = $state('');
+	let selectedPlayerIds = $state([]);
+	let editingId = $state(null);
+	let message = $state('');
+	let messageType = $state('success');
+
+	function clearTournamentForm() {
+		tournamentName = '';
+		tournamentDate = '';
+		selectedPlayerIds = [];
+		editingId = null;
+	}
+
+	function showMessage(text, type = 'success') {
+		message = text;
+		messageType = type;
+	}
+
+	function saveTournament(event) {
+		event.preventDefault();
+
+		const cleanName = tournamentName.trim();
+
+		if (!cleanName || !tournamentDate) {
+			showMessage(
+				'Please enter the tournament name and date.',
+				'error'
+			);
+			return;
+		}
+
+		if (selectedPlayerIds.length !== 4) {
+			showMessage(
+				'Please select exactly four players.',
+				'error'
+			);
+			return;
+		}
+
+		const nameAlreadyExists = tournaments.some(
+			(tournament) =>
+				tournament.name.toLowerCase() === cleanName.toLowerCase() &&
+				tournament.id !== editingId
+		);
+
+		if (nameAlreadyExists) {
+			showMessage(
+				'A tournament with this name already exists.',
+				'error'
+			);
+			return;
+		}
+
+		if (editingId !== null) {
+			tournaments = tournaments.map((tournament) =>
+				tournament.id === editingId
+					? {
+							...tournament,
+							name: cleanName,
+							date: tournamentDate,
+							playerIds: [...selectedPlayerIds]
+						}
+					: tournament
+			);
+
+			clearTournamentForm();
+			showMessage('Tournament updated successfully.');
+			return;
+		}
+
+		const newTournament = {
+			id: Date.now(),
+			name: cleanName,
+			date: tournamentDate,
+			playerIds: [...selectedPlayerIds],
+			status: 'Upcoming',
+			matches: [],
+			rankings: []
+		};
+
+		tournaments = [...tournaments, newTournament];
+
+		clearTournamentForm();
+		showMessage('Tournament created successfully.');
+	}
+
+	function editTournament(tournament) {
+		tournamentName = tournament.name;
+		tournamentDate = tournament.date;
+		selectedPlayerIds = [...tournament.playerIds];
+		editingId = tournament.id;
+
+		showMessage(`Editing ${tournament.name}`);
+	}
+
+	function deleteTournament(tournamentId) {
+		const tournament = tournaments.find(
+			(item) => item.id === tournamentId
+		);
+
+		if (!tournament) {
+			return;
+		}
+
+		const shouldDelete = confirm(
+			`Delete ${tournament.name}?`
+		);
+
+		if (!shouldDelete) {
+			return;
+		}
+
+		tournaments = tournaments.filter(
+			(item) => item.id !== tournamentId
+		);
+
+		if (editingId === tournamentId) {
+			clearTournamentForm();
+		}
+
+		showMessage('Tournament deleted successfully.');
+	}
+
+	function cancelTournamentEdit() {
+		clearTournamentForm();
+		showMessage('Editing cancelled.');
+	}
+</script>
+
+<section class="panel">
+	<div class="section-heading">
+		<div>
+			<p class="section-label">Tournament Management</p>
+			<h2>Create and manage tournaments</h2>
+		</div>
+
+		<span class="player-count">
+			{tournaments.length}
+			{tournaments.length === 1 ? 'Tournament' : 'Tournaments'}
+		</span>
+	</div>
+
+	<TournamentForm
+		{players}
+		bind:tournamentName
+		bind:tournamentDate
+		bind:selectedPlayerIds
+		{editingId}
+		{saveTournament}
+		{cancelTournamentEdit}
+	/>
+
+	{#if message}
+		<p class="message" class:error={messageType === 'error'}>
+			{message}
+		</p>
+	{/if}
+
+	<TournamentList
+		{tournaments}
+		{players}
+		{editTournament}
+		{deleteTournament}
+	/>
+</section>
