@@ -1,90 +1,137 @@
-# Candidate Assignment Submission Guide
 
-Follow these steps to submit your assignment to this repository.
+# Chess Tournament Management System
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+Participant Management
 
-## Step 2: Clone Your Fork
+  * Add new participants.
+  * View all registered participants.
+  * Remove participants when necessary.
+  * Edit the registered participants.
 
-Copy the URL of your fork and run:
+Tournament Management
 
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
+  * Create new tournaments.
+  * Select participants for each tournament.
+  * Edit tournament.
+  * Delete tournament.
+  * Store tournament information locally.
 
-Go to the project directory:
+Automatic Match Generation
 
-```bash
-cd repository-name
-```
+  * Randomly pair participants.
+  * Simulate match winners.
+  * Progress winners through each round until a champion is determined.
 
-## Step 3: Create a New Branch
+Results
 
-Create a branch for your changes.
+  * Display every round of the tournament.
+  * Show match pairings and winners.
+  * Delete tournament results if required.
 
-```bash
-git checkout -b your-branch-name
-```
+Rankings
 
-## Step 4: Work on the Assignment
+  * Display the final rankings after tournament completion.
+  * Show first, second, and third-place players.
 
-Complete the assigned task in your local repository and save your changes.
+Local Storage
 
-or
+  * Tournament, participant, result, and ranking data are stored using the browser's Local Storage, allowing data to persist across page refreshes.
 
-If you have already completed the project using another repository then follow this steps:
+## Technologies Used
 
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
+SvelteKit
+Svelte Stores
+JavaScript
+HTML5
+CSS3
+Local Storage API
 
-## Step 5: Commit Your Changes
+## Project Structure
 
-Stage and commit your work.
+src/
+│
+├── lib/
+│   ├── stores/
+│   │   ├── users.js
+│   │   ├── Tournament.js
+│   │   ├── Results.js
+│   │   └── ranking.js
+│   │
+│   └── nav-bar.svelte
+│
+├── routes/
+│   ├── +page.svelte
+|   ├── +layout.svelte
+│   ├── Participants/
+|   |   └── +page.svelte
+│   ├── Tournament/
+|   |   └── +page.svelte
+│   └── Result/
+|       └── +page.svelte
+│
+└── app.html
 
-```bash
-git add .
-git commit -m "Describe your changes"
-```
+## Installation
 
-## Step 6: Push Your Branch
+1. Clone the repository.
 
-Push your branch to your GitHub fork.
+git clone https://github.com/Kishan626/chess-tournament-submissions.git
 
-```bash
-git push origin your-branch-name
-```
+2. Navigate to the project directory.
 
-## Step 7: Create a Pull Request
+cd chess-tournament-management-system
 
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. Click **Create pull request**.
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
+3. Install dependencies.
 
-Your submission is now ready for review.
+npm install
 
----
+4. Start the development server.
 
-## Tips
+npm run dev
 
-- Create a new branch for every task.
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-## Instructions
+5. Open the application in your browser.
 
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+http://localhost:5173
+live demo - https://chess-tournament-submissions-zeta.vercel.app/
+
+## Usage
+
+1. Add participants from the Participants page.
+2. Create a tournament and select participants.
+3. Open the Results page.
+4. Click Begin the Tournament.
+5. The system automatically:
+
+   * Creates match pairings.
+   * Simulates winners.
+   * Advances players through each round.
+   * Declares the final rankings.
+6. View the generated results and rankings.
+
+## Future Improvements
+
+* Swiss-system tournament support.
+* Round-robin tournament support.
+* Manual result entry.
+* Player ratings (ELO).
+* Authentication and user roles.
+* Database integration (MongoDB, PostgreSQL, etc.).
+* PDF result reports.
+* Tournament statistics and analytics.
+
+## Screenshots
+
+Add screenshots of the following pages:
+
+Home Page
+![home](images/home.png)
+Participants Page
+![participants](images/participants.png)
+Tournament Creation Page
+![tournament](images/tournament.png)
+Tournament Results
+![result](images/result.png)
+Rankings
+![ranks](images/ranks.png)
