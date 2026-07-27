@@ -1,22 +1,19 @@
 const express = require("express");
 const { connectDatabase } = require("./database/database");
+const playerRoutes = require("./routes/playerRoutes");
 
 const app = express();
 
 app.use(express.json());
 
-const PORT = 3000;
+app.use("/players", playerRoutes);
 
 async function startServer() {
-  try {
-    await connectDatabase();
+  await connectDatabase();
 
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-    });
-  } catch (error) {
-    console.error("Failed to start server:", error);
-  }
+  app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+  });
 }
 
 startServer();
