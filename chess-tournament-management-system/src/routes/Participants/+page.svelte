@@ -1,6 +1,6 @@
 <script>
     import users from "$lib/stores/users";
-    import Navbar from '$lib/nav-bar.svelte'
+    import Navbar from '$lib/nav-bar.svelte';
 
     let name = $state();
     let email = $state();
@@ -60,12 +60,13 @@
     <div class="add-player">
         <h2>Create User</h2>
         <p><strong>Preview:</strong> {name}, {email}, {age}</p>
-        <input type="text"  bind:value={name} placeholder="Enter Name">
-        <input type="email" bind:value={email} placeholder="Enter Email">
-        <input type="number" bind:value={age} placeholder="Enter age">
+        <form onsubmit={(e) => { e.preventDefault(); addUser(); }}>
+            <input type="text" name="name" bind:value={name} placeholder="Enter Name" required>
+            <input type="email" name="email" bind:value={email} placeholder="Enter Email" required>
+            <input type="number" bind:value={age} placeholder="Enter age" required>
 
-        <button type="submit" class="btn add" onclick={addUser}>Add User</button>
-
+            <button type="submit" class="btn add">Add User</button>
+        </form>
     </div>
     <div class="users">
         <div class="user-card">
