@@ -1,43 +1,152 @@
-# Svelte + Vite
+# Chess Tournament Management System
 
-This template should help get you started developing with Svelte in Vite.
+A simple web application for managing chess players and tournaments. The application supports player management, tournament management, random match generation, match results, final rankings and browser-based data storage.
 
-## Recommended IDE Setup
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+## Features
 
-## Need an official Svelte framework?
+### Player Management
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+- Add new players
+- View all players
+- Edit player details
+- Delete players
+- Validate player name, email and rating
+- Prevent duplicate email addresses
 
-## Technical considerations
+### Tournament Management
 
-**Why use this over SvelteKit?**
+- Create tournaments
+- View all tournaments
+- Edit upcoming tournaments
+- Delete tournaments
+- Select exactly four players for a tournament
+- Display tournament status
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+### Match System
 
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
+- Randomly shuffle selected players
+- Generate two semifinal matches
+- Randomly select a winner for each match
+- Create a final match
+- Create a third-place match
+- Store all match results
 
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
+### Final Rankings
 
-**Why include `.vscode/extensions.json`?**
+- Display first-place winner
+- Display second-place winner
+- Display third-place winner
+- Show player names and ratings
+- Preserve final rankings after refresh
 
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
+### Data Storage
 
-**Why enable `checkJs` in the JS template?**
+- Store players and tournaments using IndexedDB
+- Save matches and rankings
+- Automatically save application changes
+- Restore saved data after browser refresh
 
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
+## Technology Used
 
-**Why is HMR not preserving my local component state?**
+- Svelte
+- JavaScript
+- Vite
+- IndexedDB
+- HTML
+- CSS
 
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
+## Project Structure
 
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```text
+src/
+├── components/
+│   ├── MatchBoard.svelte
+│   ├── PlayerForm.svelte
+│   ├── PlayerList.svelte
+│   ├── PlayerManager.svelte
+│   ├── RankingTable.svelte
+│   ├── TournamentForm.svelte
+│   ├── TournamentList.svelte
+│   └── TournamentManager.svelte
+├── lib/
+│   ├── database.js
+│   └── tournament.js
+├── App.svelte
+├── app.css
+└── main.js
 ```
+
+## Installation
+
+Make sure Node.js and npm are installed.
+
+Open the project folder and install the required packages:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open the local website address displayed in the terminal.
+
+## Production Build
+
+Create a production build using:
+
+```bash
+npm run build
+```
+
+Preview the production build using:
+
+```bash
+npm run preview
+```
+
+## How the Tournament Works
+
+1. Add at least four chess players.
+2. Create a tournament.
+3. Select exactly four players.
+4. Start the tournament.
+5. The application randomly pairs the players.
+6. Two semifinal matches are generated.
+7. Winners proceed to the final match.
+8. Semifinal losers play the third-place match.
+9. The application displays first, second and third positions.
+10. Match results and rankings are saved in IndexedDB.
+
+## Tournament Format
+
+The current application uses a four-player knockout format:
+
+```text
+Four Players
+     ↓
+Two Semifinals
+     ↓
+Final and Third-Place Match
+     ↓
+First, Second and Third Rankings
+```
+
+## Data Persistence
+
+The application uses IndexedDB to store data in the browser. Players, tournaments, matches and rankings remain available after refreshing or reopening the website in the same browser.
+
+## Current Limitations
+
+- Each tournament requires exactly four players.
+- Data is stored locally in the user's browser.
+- Data is not shared between different browsers or devices.
+- The application does not use a backend server.
+
+## Author
+
+Anuj Parwal
