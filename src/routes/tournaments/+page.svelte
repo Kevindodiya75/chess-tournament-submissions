@@ -42,7 +42,7 @@
 					/>
 				</div>
 				<button type="submit" class="btn btn-primary w-full">
-					<span>🏆</span> Create Tournament
+					Create Tournament
 				</button>
 			</form>
 		</div>
@@ -74,7 +74,6 @@
 							<div class="card-body">
 								<h3 class="tournament-name">{tournament.name}</h3>
 								<div class="player-count-display">
-									<span class="count-icon">👥</span>
 									<span class="count-value">{tournament.player_count}</span>
 									<span class="count-label">enrolled</span>
 								</div>

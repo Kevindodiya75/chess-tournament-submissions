@@ -42,7 +42,7 @@
 				{:else}
 					<form method="POST" action="?/playRound" use:enhance>
 						<button type="submit" class="btn btn-primary">
-							🚀 Start Tournament (Play Round 1)
+							Start Tournament (Play Round 1)
 						</button>
 					</form>
 				{/if}
@@ -50,12 +50,12 @@
 				<div class="action-group-buttons">
 					<form method="POST" action="?/playRound" use:enhance>
 						<button type="submit" class="btn btn-primary">
-							🎲 Simulate Next Round
+							Simulate Next Round
 						</button>
 					</form>
 					<form method="POST" action="?/complete" use:enhance>
 						<button type="submit" class="btn btn-secondary">
-							🏁 Complete Tournament
+							Complete Tournament
 						</button>
 					</form>
 				</div>
@@ -131,7 +131,7 @@
 					<div class="static-roster-list">
 						{#each data.enrolledPlayers as player (player.player_id)}
 							<div class="roster-item-static">
-								<span class="roster-bullet">♟</span>
+								<span class="roster-bullet">&bull;</span>
 								<div class="roster-details">
 									<span class="roster-name">{player.name}</span>
 									<span class="roster-rating">ELO: {player.rating}</span>
@@ -152,14 +152,14 @@
 					class:active={activeTab === 'standings'} 
 					onclick={() => activeTab = 'standings'}
 				>
-					📊 Standings & Podium
+					Standings & Podium
 				</button>
 				<button 
 					class="tab-btn" 
 					class:active={activeTab === 'matches'} 
 					onclick={() => activeTab = 'matches'}
 				>
-					⚔️ Matches by Round
+					Matches by Round
 				</button>
 			</div>
 
@@ -193,7 +193,7 @@
 														<span class="player-txt-name">{match.player1_name}</span>
 														<span class="player-txt-elo">({match.player1_rating})</span>
 														{#if match.winner_id === match.player1_id}
-															<span class="winner-crown" title="Winner">👑</span>
+															<span class="winner-label" title="Winner">(Winner)</span>
 														{/if}
 													</div>
 
@@ -208,7 +208,7 @@
 															<span class="player-txt-name">{match.player2_name}</span>
 															<span class="player-txt-elo">({match.player2_rating})</span>
 															{#if match.winner_id === match.player2_id}
-																<span class="winner-crown" title="Winner">👑</span>
+																<span class="winner-label" title="Winner">(Winner)</span>
 															{/if}
 														</div>
 													{:else}
@@ -560,9 +560,11 @@
 		color: var(--text-muted);
 	}
 
-	.winner-crown {
-		font-size: 1rem;
-		filter: drop-shadow(0 2px 4px rgba(212, 175, 55, 0.5));
+	.winner-label {
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--primary);
+		margin-left: 0.25rem;
 	}
 
 	.player-block.winner {

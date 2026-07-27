@@ -31,7 +31,7 @@
 
 	<footer class="app-footer">
 		<div class="footer-content">
-			<p>&copy; 2026 Caissa Chess Tournament Systems. Crafted for Excellence.</p>
+			<p>&copy; 2026 Caissa Chess Tournament Systems.</p>
 		</div>
 	</footer>
 </div>
@@ -44,9 +44,7 @@
 	}
 
 	.main-nav {
-		background: rgba(10, 11, 14, 0.8);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
+		background: var(--bg-secondary);
 		border-bottom: 1px solid var(--border-color);
 		position: sticky;
 		top: 0;
@@ -56,7 +54,7 @@
 	.nav-container {
 		max-width: 1200px;
 		margin: 0 auto;
-		padding: 1rem 1.5rem;
+		padding: 0.75rem 1.5rem;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -66,17 +64,13 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-weight: 800;
-		font-size: 1.4rem;
-		letter-spacing: 0.1em;
-		background: linear-gradient(135deg, var(--primary) 0%, #fff 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
+		font-weight: 700;
+		font-size: 1.25rem;
+		color: var(--text-primary);
 	}
 
 	.logo-symbol {
-		font-size: 1.8rem;
-		-webkit-text-fill-color: initial;
+		font-size: 1.5rem;
 		color: var(--primary);
 	}
 

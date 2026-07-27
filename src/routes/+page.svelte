@@ -11,8 +11,8 @@
 				The ultimate Chess Tournament Management System. Organize, pair, and simulate championship matches with standard Elo ratings.
 			</p>
 			<div class="hero-buttons">
-				<a href="/tournaments" class="btn btn-primary">🏆 Manage Tournaments</a>
-				<a href="/players" class="btn btn-secondary">👥 View Grandmasters</a>
+				<a href="/tournaments" class="btn btn-primary">Manage Tournaments</a>
+				<a href="/players" class="btn btn-secondary">View Grandmasters</a>
 			</div>
 		</div>
 		<div class="hero-right">
@@ -93,7 +93,7 @@
 								</span>
 							</div>
 							<div class="recent-item-meta">
-								<span>👥 {tournament.player_count} Players</span>
+								<span>{tournament.player_count} Players</span>
 								<a href={`/tournaments/${tournament.id}`} class="btn-link">Manage &rarr;</a>
 							</div>
 						</div>
@@ -110,48 +110,32 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 3rem;
-		margin-bottom: 2.5rem;
-		position: relative;
-		overflow: hidden;
-		background: linear-gradient(135deg, rgba(18, 20, 26, 0.9) 0%, rgba(20, 22, 30, 0.8) 100%);
-	}
-
-	.hero-section::before {
-		content: '';
-		position: absolute;
-		top: -50%;
-		right: -10%;
-		width: 300px;
-		height: 300px;
-		background: rgba(212, 175, 55, 0.05);
-		border-radius: 50%;
-		filter: blur(80px);
-		z-index: 0;
-		pointer-events: none;
+		padding: 2.5rem;
+		margin-bottom: 2rem;
+		background: var(--bg-secondary);
+		border: 1px solid var(--border-color);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.hero-left {
 		flex: 2;
-		z-index: 1;
 	}
 
 	.hero-title {
-		font-size: 2.75rem;
-		font-weight: 800;
-		line-height: 1.15;
-		margin-bottom: 1rem;
-		background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
+		font-size: 2.25rem;
+		font-weight: 700;
+		line-height: 1.2;
+		margin-bottom: 0.75rem;
+		color: var(--text-primary);
 	}
 
 	.hero-subtitle {
-		font-size: 1.1rem;
+		font-size: 1rem;
 		color: var(--text-secondary);
-		margin-bottom: 1.75rem;
+		margin-bottom: 1.5rem;
 		max-width: 580px;
-		line-height: 1.6;
+		line-height: 1.5;
 	}
 
 	.hero-buttons {
@@ -160,33 +144,7 @@
 	}
 
 	.hero-right {
-		flex: 1;
-		display: flex;
-		justify-content: flex-end;
-		z-index: 0;
-	}
-
-	.king-graphic {
-		font-size: 8rem;
-		line-height: 1;
-		color: rgba(212, 175, 55, 0.1);
-		user-select: none;
-		filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.05));
-	}
-
-	@media (max-width: 768px) {
-		.hero-section {
-			padding: 2rem;
-			flex-direction: column;
-			text-align: center;
-		}
-		.hero-buttons {
-			justify-content: center;
-			flex-wrap: wrap;
-		}
-		.hero-right {
-			display: none;
-		}
+		display: none;
 	}
 
 	/* Stats Panel */

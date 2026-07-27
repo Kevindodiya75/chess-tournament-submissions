@@ -76,7 +76,7 @@
 					/>
 				</div>
 				<button type="submit" class="btn btn-primary w-full">
-					<span>👤+</span> Register Player
+					Register Player
 				</button>
 			</form>
 		</div>
@@ -135,9 +135,6 @@
 							{:else}
 								<!-- Display Mode -->
 								<div class="player-info">
-									<div class="avatar">
-										<span>♟</span>
-									</div>
 									<div class="details">
 										<h3 class="player-name">{player.name}</h3>
 										<div class="rating-display">
@@ -251,18 +248,7 @@
 		gap: 1rem;
 	}
 
-	.avatar {
-		width: 3.5rem;
-		height: 3.5rem;
-		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid var(--border-color);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.75rem;
-		color: var(--primary);
-	}
+
 
 	.details {
 		display: flex;
