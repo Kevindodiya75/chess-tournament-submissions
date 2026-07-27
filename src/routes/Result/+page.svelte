@@ -53,7 +53,7 @@
                 second
             ]
             createRanks(Tournament.id, rank);
-            createResult(Tournament.id,{0:[arr[0],arr[1],result]});
+            createResult(Tournament.id,{0:[[arr[0],arr[1],result]]});
             return
         }
         while (arr.length > 1){
