@@ -1,81 +1,90 @@
-# Candidate Assignment Submission Guide
+#live link {https://chess-tournament-sunny-123abc.netlify.app}
 
-Follow these steps to submit your assignment to this repository.
+# Chess Tournament Management System
 
-## Step 1: Fork the Repository
+A full-stack web application for managing chess tournaments — register players, create tournaments, run randomized matches, and view final rankings.
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+## Tech Stack
 
-## Step 2: Clone Your Fork
+- **Frontend:** Svelte + Vite, JavaScript
+- **Backend:** Node.js, Express
+- **Database:** SQLite (via Node's built-in `node:sqlite` module)
 
-Copy the URL of your fork and run:
+## Features
 
+### Player Management
+- Create, view, update, and delete players
+- Each player has a name and a rating
+
+### Tournament Management
+- Create, view, update, and delete tournaments
+- Register players into a specific tournament
+
+### Match System
+- Randomly pairs registered players using a Fisher-Yates shuffle
+- Randomly selects a winner for each match
+- Match results are stored in the database
+
+### Rankings
+- Displays the top 3 players (1st, 2nd, 3rd) in a tournament, ranked by number of match wins
+
+## Project Structure
+chess-tournament/
+├── server/ # Express backend + SQLite database
+│ └── index.js
+├── client/ # Svelte frontend
+│ └── src/
+│ └── App.svelte
+└── README.md
+## Getting Started
+
+### Prerequisites
+- Node.js (v22 or later recommended, for built-in SQLite support)
+
+### 1. Clone the repository
 ```bash
-git clone https://github.com/your-username/repository-name.git
+git clone https://github.com/Saikiran58ravula/chess-tournament-management.git
+cd chess-tournament-management
 ```
 
-Go to the project directory:
-
+### 2. Start the backend
 ```bash
-cd repository-name
+cd server
+npm install
+node index.js
 ```
+The API will run on `http://localhost:3001`
 
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
-
+### 3. Start the frontend
+In a new terminal:
 ```bash
-git checkout -b your-branch-name
+cd client
+npm install
+npm run dev
 ```
+The app will run on `http://localhost:5173`
 
-## Step 4: Work on the Assignment
+## API Endpoints
 
-Complete the assigned task in your local repository and save your changes.
+| Method | Endpoint                              | Description                          |
+|--------|----------------------------------------|---------------------------------------|
+| GET    | /players                              | List all players                      |
+| POST   | /players                              | Create a player                       |
+| PUT    | /players/:id                          | Update a player                       |
+| DELETE | /players/:id                          | Delete a player                       |
+| GET    | /tournaments                          | List all tournaments                  |
+| POST   | /tournaments                          | Create a tournament                   |
+| PUT    | /tournaments/:id                      | Update a tournament                   |
+| DELETE | /tournaments/:id                      | Delete a tournament                   |
+| POST   | /tournaments/:id/players               | Register a player into a tournament   |
+| POST   | /tournaments/:id/generate-matches      | Randomly generate matches             |
+| GET    | /tournaments/:id/matches               | View all matches for a tournament     |
+| GET    | /tournaments/:id/rankings              | View top 3 rankings for a tournament  |
 
-or
+## Demo
 
-If you have already completed the project using another repository then follow this steps:
+A demo video walking through all features is available here: [ADD YOUR VIDEO LINK HERE]
 
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
+## Author
 
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Instructions
-
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+Saikiran Ravula
