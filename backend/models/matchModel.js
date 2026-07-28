@@ -75,10 +75,62 @@ async function deleteMatch(id) {
   );
 }
 
+async function getMatchesByTournamentId(tournamentId) {
+  const db = getDatabase();
+
+  return await db.all(
+    `
+    SELECT *
+    FROM Matches
+    WHERE tournament_id = ?
+    `,
+    [tournamentId]
+  );
+}
+
+async function updateWinner(matchId, winnerId) {
+  const db = getDatabase();
+
+  const result = await db.run(
+    `
+    UPDATE Matches
+    SET winner_id = ?
+    WHERE id = ?
+    `,
+    [winnerId, matchId]
+  );
+
+  return result.changes;
+}
+
+
+async function getTournamentRankings(tournamentId) {
+  const db = getDatabase();
+
+  return await db.all(
+    `
+    SELECT
+        Players.id,
+        Players.name,
+        COUNT(Matches.winner_id) AS wins
+    FROM Players
+    LEFT JOIN Matches
+        ON Players.id = Matches.winner_id
+        AND Matches.tournament_id = ?
+    GROUP BY Players.id
+    ORDER BY wins DESC
+    LIMIT 3
+    `,
+    [tournamentId]
+  );
+}
 module.exports = {
   createMatch,
   getAllMatches,
   getMatchById,
   updateMatch,
-  deleteMatch
+  deleteMatch,
+  getMatchesByTournamentId,
+  updateWinner,
+  getTournamentRankings
 };

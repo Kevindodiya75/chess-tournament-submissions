@@ -1,5 +1,6 @@
 const tournamentModel = require("../models/tournamentModel");
 const playerModel = require("../models/playerModel");
+const matchModel = require("../models/matchModel");
 
 async function createTournament(req, res) {
 
@@ -168,6 +169,116 @@ async function unregisterPlayer(req, res) {
   });
 }
 
+async function generateMatches(req, res) {
+  const { id } = req.params;
+
+  // Check tournament exists
+  const tournament = await tournamentModel.getTournamentById(id);
+
+  if (!tournament) {
+    return res.status(404).json({
+      message: "Tournament not found"
+    });
+  }
+
+  // Check if matches already exist
+  const existingMatches = await matchModel.getMatchesByTournamentId(id);
+
+  if (existingMatches.length > 0) {
+    return res.status(400).json({
+      message: "Matches have already been generated for this tournament"
+    });
+  }
+
+  // Get registered players
+  const players = await tournamentModel.getTournamentPlayers(id);
+
+  if (players.length < 2) {
+    return res.status(400).json({
+      message: "At least 2 players are required"
+    });
+  }
+
+  if (players.length % 2 !== 0) {
+    return res.status(400).json({
+      message: "Tournament must have an even number of players"
+    });
+  }
+
+  // Shuffle players
+  players.sort(() => Math.random() - 0.5);
+
+  // Create matches
+  for (let i = 0; i < players.length; i += 2) {
+    await matchModel.createMatch({
+      tournamentId: id,
+      player1Id: players[i].id,
+      player2Id: players[i + 1].id,
+      round: 1
+    });
+  }
+
+  return res.status(201).json({
+    message: "Matches generated successfully"
+  });
+}
+
+
+async function playTournament(req, res) {
+  const { id } = req.params;
+
+  // Check tournament exists
+  const tournament = await tournamentModel.getTournamentById(id);
+
+  if (!tournament) {
+    return res.status(404).json({
+      message: "Tournament not found"
+    });
+  }
+
+  // Get all matches
+  const matches = await matchModel.getMatchesByTournamentId(id);
+
+  if (matches.length === 0) {
+    return res.status(400).json({
+      message: "No matches found for this tournament"
+    });
+  }
+
+  // Randomly select winners
+  for (const match of matches) {
+    const winner =
+      Math.random() < 0.5
+        ? match.player1_id
+        : match.player2_id;
+
+    await matchModel.updateWinner(match.id, winner);
+  }
+
+  return res.status(200).json({
+    message: "Tournament played successfully"
+  });
+}
+async function getRankings(req, res) {
+  const { id } = req.params;
+
+  // Check tournament exists
+  const tournament = await tournamentModel.getTournamentById(id);
+
+  if (!tournament) {
+    return res.status(404).json({
+      message: "Tournament not found"
+    });
+  }
+
+  const rankings = await matchModel.getTournamentRankings(id);
+
+  return res.status(200).json({
+    first: rankings[0] || null,
+    second: rankings[1] || null,
+    third: rankings[2] || null
+  });
+}
 module.exports = {
   createTournament,
   getAllTournaments,
@@ -176,7 +287,10 @@ module.exports = {
   deleteTournament,
   registerPlayer,
   getTournamentPlayers,
-  unregisterPlayer
+  unregisterPlayer,
+  generateMatches,
+  playTournament,
+  getRankings
 
 
 };
