@@ -8,5 +8,8 @@ router.get("/", tournamentController.getAllTournaments);
 router.get("/:id", tournamentController.getTournamentById);
 router.put("/:id", tournamentController.updateTournament);
 router.delete("/:id", tournamentController.deleteTournament);
+router.post("/:id/players", tournamentController.registerPlayer);
+router.get("/:id/players", tournamentController.getTournamentPlayers);
+router.delete("/:id/players/:playerId", tournamentController.unregisterPlayer);
 
 module.exports = router;

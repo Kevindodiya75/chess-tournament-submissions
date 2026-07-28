@@ -74,11 +74,79 @@ async function deleteTournament(id) {
   return result.changes;
 
 }
-//exporting the function
+
+async function registerPlayer(tournamentId, playerId) {
+  const db = getDatabase();
+
+  const result = await db.run(
+    `
+      INSERT INTO TournamentPlayers (tournament_id, player_id)
+      VALUES (?, ?)
+    `,
+    [tournamentId, playerId]
+  );
+
+  return result.lastID;
+
+}
+async function isPlayerRegistered(tournamentId, playerId) {
+  const db = getDatabase();
+
+  const result = await db.get(
+    `
+      SELECT * FROM TournamentPlayers
+      WHERE tournament_id = ? AND player_id = ?
+    `,
+    [tournamentId, playerId]
+  );
+
+  return !!result;
+
+}
+async function getTournamentPlayers(tournamentId) {
+  const db = getDatabase();
+
+  const players = await db.all(
+    `
+    SELECT
+      Players.id,
+      Players.name,
+      Players.rating,
+      Players.age,
+      Players.country
+    FROM TournamentPlayers
+    JOIN Players
+      ON TournamentPlayers.player_id = Players.id
+    WHERE TournamentPlayers.tournament_id = ?
+    `,
+    [tournamentId]
+  );
+
+  return players;
+}
+
+async function unregisterPlayer(tournamentId, playerId) {
+  const db = getDatabase();
+
+  const result = await db.run(
+    `
+    DELETE FROM TournamentPlayers
+    WHERE tournament_id = ? AND player_id = ?
+    `,
+    [tournamentId, playerId]
+  );
+
+  return result.changes;
+}
+
 module.exports = {
   createTournament,
   getAllTournaments,
   getTournamentById,
   updateTournament,
-  deleteTournament
+  deleteTournament,
+  registerPlayer,
+  isPlayerRegistered,
+  getTournamentPlayers,
+  unregisterPlayer
 };
