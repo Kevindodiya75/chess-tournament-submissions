@@ -43,25 +43,47 @@ async function getTournamentById(id) {
 async function updateTournament(id, tournamentData) {
   const db = getDatabase();
 
+  const fields = ["name", "location", "date"];
+  const values = [
+    tournamentData.name,
+    tournamentData.location,
+    tournamentData.date
+  ];
+
+  if (Object.prototype.hasOwnProperty.call(tournamentData, "winner_id")) {
+    fields.push("winner_id");
+    values.push(tournamentData.winner_id);
+  }
+
+  const placeholders = fields.map((field) => `${field} = ?`).join(", ");
   const result = await db.run(
     `
       UPDATE Tournaments
-      SET
-        name = ?,
-        location = ?,
-        date = ?
+      SET ${placeholders}
       WHERE id = ?
     `,
-    [
-      tournamentData.name,
-      tournamentData.location,
-      tournamentData.date,
-      id
-    ]
+    [...values, id]
   );
 
   return result.changes;
 
+}
+
+async function setTournamentWinners(id, { firstPlace, secondPlace, thirdPlace }) {
+  const db = getDatabase();
+
+  const result = await db.run(
+    `
+      UPDATE Tournaments
+      SET first_place_id = ?,
+          second_place_id = ?,
+          third_place_id = ?
+      WHERE id = ?
+    `,
+    [firstPlace, secondPlace, thirdPlace, id]
+  );
+
+  return result.changes;
 }
 
 async function deleteTournament(id) {
@@ -144,6 +166,7 @@ module.exports = {
   getAllTournaments,
   getTournamentById,
   updateTournament,
+  setTournamentWinners,
   deleteTournament,
   registerPlayer,
   isPlayerRegistered,

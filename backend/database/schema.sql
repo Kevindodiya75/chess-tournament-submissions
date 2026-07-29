@@ -10,7 +10,9 @@ CREATE TABLE IF NOT EXISTS Tournaments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     location TEXT NOT NULL,
-    date TEXT NOT NULL
+    date TEXT NOT NULL,
+    winner_id INTEGER,
+    FOREIGN KEY(winner_id) REFERENCES Players(id)
 );
 
 CREATE TABLE IF NOT EXISTS TournamentPlayers (

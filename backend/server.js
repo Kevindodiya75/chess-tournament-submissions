@@ -1,14 +1,22 @@
 const express = require("express");
+const cors = require("cors");
+
 const { connectDatabase } = require("./database/database");
-const playerRoutes = require("./routes/playerRoutes");  //importing the playerRoutes module
+
+const playerRoutes = require("./routes/playerRoutes");
 const tournamentRoutes = require("./routes/tournamentRoutes");
 const matchRoutes = require("./routes/matchRoutes");
 
-
 const app = express();
 
+// Enable CORS
+app.use(cors());
+
+// Parse JSON
 app.use(express.json());
-app.use("/players", playerRoutes); // registering the playerRoutes module with the "/players" route
+
+// Routes
+app.use("/players", playerRoutes);
 app.use("/tournaments", tournamentRoutes);
 app.use("/matches", matchRoutes);
 

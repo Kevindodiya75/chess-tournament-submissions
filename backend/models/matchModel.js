@@ -28,8 +28,20 @@ async function getAllMatches() {
   const db = getDatabase();
 
   const matches = await db.all(`
-    SELECT *
-    FROM Matches
+    SELECT
+      m.id,
+      m.tournament_id,
+      p1.name AS player1_name,
+      p2.name AS player2_name,
+      w.name AS winner_name,
+      m.round
+    FROM Matches m
+    JOIN Players p1
+      ON m.player1_id = p1.id
+    JOIN Players p2
+      ON m.player2_id = p2.id
+    LEFT JOIN Players w
+      ON m.winner_id = w.id
   `);
 
   return matches;

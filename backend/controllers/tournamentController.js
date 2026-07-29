@@ -1,6 +1,11 @@
 const tournamentModel = require("../models/tournamentModel");
 const playerModel = require("../models/playerModel");
 const matchModel = require("../models/matchModel");
+const {
+  buildNextRoundMatches,
+  buildNextRoundEntrants,
+  selectRoundChampion
+} = require("../utils/tournamentEngine");
 
 async function createTournament(req, res) {
 
@@ -75,7 +80,7 @@ async function deleteTournament(req, res) {
 async function registerPlayer(req, res) {
 
   const tournamentId = req.params.id;
-  const { playerId } = req.body;
+  const { player_id } = req.body;
 
   // Check tournament exists
   const tournament = await tournamentModel.getTournamentById(tournamentId);
@@ -87,7 +92,7 @@ async function registerPlayer(req, res) {
   }
 
   // Check player exists
-  const player = await playerModel.getPlayerById(playerId);
+  const player = await playerModel.getPlayerById(player_id);
 
   if (!player) {
     return res.status(404).json({
@@ -98,7 +103,7 @@ async function registerPlayer(req, res) {
   // Check duplicate registration
   const isRegistered = await tournamentModel.isPlayerRegistered(
     tournamentId,
-    playerId
+    player_id
   );
 
   if (isRegistered) {
@@ -108,7 +113,7 @@ async function registerPlayer(req, res) {
   }
 
   // Register player
-  await tournamentModel.registerPlayer(tournamentId, playerId);
+  await tournamentModel.registerPlayer(tournamentId, player_id);
 
   return res.status(201).json({
     message: "Player registered successfully"
@@ -181,40 +186,43 @@ async function generateMatches(req, res) {
     });
   }
 
-  // Check if matches already exist
-  const existingMatches = await matchModel.getMatchesByTournamentId(id);
+  // // Check if matches already exist
+  // const existingMatches = await matchModel.getMatchesByTournamentId(id);
 
-  if (existingMatches.length > 0) {
-    return res.status(400).json({
-      message: "Matches have already been generated for this tournament"
-    });
-  }
+  // if (existingMatches.length > 0) {
+  //   return res.status(400).json({
+  //     message: "Matches have already been generated for this tournament"
+  //   });
+  // }
 
   // Get registered players
   const players = await tournamentModel.getTournamentPlayers(id);
+  // const players = await playerModel.getAllPlayers()
 
   if (players.length < 2) {
     return res.status(400).json({
-      message: "At least 2 players are required"
+      message: "Not enough players to generate matches"
     });
   }
 
-  if (players.length % 2 !== 0) {
-    return res.status(400).json({
-      message: "Tournament must have an even number of players"
-    });
+  const existingMatches = await matchModel.getMatchesByTournamentId(id);
+
+  for (const match of existingMatches) {
+    await matchModel.deleteMatch(match.id);
   }
 
   // Shuffle players
   players.sort(() => Math.random() - 0.5);
 
-  // Create matches
-  for (let i = 0; i < players.length; i += 2) {
+  const initialPlayerIds = players.map((player) => player.id);
+  const roundOneMatches = buildNextRoundMatches(initialPlayerIds, 1);
+
+  for (const match of roundOneMatches) {
     await matchModel.createMatch({
       tournamentId: id,
-      player1Id: players[i].id,
-      player2Id: players[i + 1].id,
-      round: 1
+      player1Id: match.playerIds[0],
+      player2Id: match.playerIds[1],
+      round: match.round
     });
   }
 
@@ -223,11 +231,9 @@ async function generateMatches(req, res) {
   });
 }
 
-
 async function playTournament(req, res) {
   const { id } = req.params;
 
-  // Check tournament exists
   const tournament = await tournamentModel.getTournamentById(id);
 
   if (!tournament) {
@@ -236,29 +242,129 @@ async function playTournament(req, res) {
     });
   }
 
-  // Get all matches
-  const matches = await matchModel.getMatchesByTournamentId(id);
+  const registeredPlayers = await tournamentModel.getTournamentPlayers(id);
 
-  if (matches.length === 0) {
+  if (registeredPlayers.length < 2) {
     return res.status(400).json({
-      message: "No matches found for this tournament"
+      message: "Not enough players to play tournament"
     });
   }
 
-  // Randomly select winners
-  for (const match of matches) {
-    const winner =
-      Math.random() < 0.5
-        ? match.player1_id
-        : match.player2_id;
+  let roundEntrants = registeredPlayers.map((player) => player.id);
+  let roundNumber = 1;
 
-    await matchModel.updateWinner(match.id, winner);
+  // We will store the players eliminated right before the final to determine 3rd place
+  let thirdPlaceCandidates = [];
+
+  while (roundEntrants.length > 1) {
+    const existingRoundMatches = (await matchModel.getMatchesByTournamentId(id)).filter(
+      (match) => match.round === roundNumber
+    );
+
+    if (existingRoundMatches.length === 0) {
+      const nextRoundMatches = buildNextRoundMatches(roundEntrants, roundNumber);
+
+      for (const match of nextRoundMatches) {
+        await matchModel.createMatch({
+          tournamentId: id,
+          player1Id: match.playerIds[0],
+          player2Id: match.playerIds[1],
+          round: match.round
+        });
+      }
+    }
+
+    const roundMatches = (await matchModel.getMatchesByTournamentId(id)).filter(
+      (match) => match.round === roundNumber
+    );
+
+    const pendingMatches = roundMatches.filter(
+      (match) => match.winner_id == null && match.winnerId == null
+    );
+
+    // Play all pending matches for this round
+    for (const match of pendingMatches) {
+      const player1 = match.player1_id ?? match.player1Id;
+      const player2 = match.player2_id ?? match.player2Id;
+      const winner = Math.random() < 0.5 ? player1 : player2;
+
+      await matchModel.updateWinner(match.id, winner);
+    }
+
+    const completedMatches = (await matchModel.getMatchesByTournamentId(id)).filter(
+      (match) => match.round === roundNumber
+    );
+
+    const roundWinners = completedMatches
+      .map((match) => match.winner_id ?? match.winnerId)
+      .filter((winnerId) => winnerId != null);
+
+    // Determine who advances and who gets knocked out
+    const nextRoundEntrants = buildNextRoundEntrants(roundEntrants, completedMatches, roundWinners);
+    const eliminatedThisRound = roundEntrants.filter((playerId) => !nextRoundEntrants.includes(playerId));
+
+    // If exactly 2 players advance, the NEXT round is the Final. 
+    // The players eliminated THIS round are our 3rd place contenders.
+    if (nextRoundEntrants.length === 2) {
+      thirdPlaceCandidates = eliminatedThisRound;
+    }
+
+    // If exactly 1 player advances, the tournament just finished the Final match.
+    if (nextRoundEntrants.length === 1) {
+      const firstPlace = nextRoundEntrants[0];
+      const secondPlace = eliminatedThisRound[0]; // The single loser of the 1v1 final
+      let thirdPlace = null;
+
+      // Resolve 3rd place
+      if (thirdPlaceCandidates.length === 1) {
+        // Only 1 player was knocked out in the semi-final (due to a bye)
+        thirdPlace = thirdPlaceCandidates[0];
+      } else if (thirdPlaceCandidates.length === 2) {
+        // 2 players knocked out in the semi-final. Play a 3rd-Place Playoff!
+        const p1 = thirdPlaceCandidates[0];
+        const p2 = thirdPlaceCandidates[1];
+        const playoffRound = roundNumber + 1;
+
+        await matchModel.createMatch({
+          tournamentId: id,
+          player1Id: p1,
+          player2Id: p2,
+          round: playoffRound
+        });
+
+        // Fetch to get the new match ID
+        const playoffMatches = (await matchModel.getMatchesByTournamentId(id)).filter(
+          (match) => match.round === playoffRound
+        );
+        const playoffMatch = playoffMatches[playoffMatches.length - 1];
+
+        // Simulate playoff winner
+        thirdPlace = Math.random() < 0.5 ? p1 : p2;
+        await matchModel.updateWinner(playoffMatch.id, thirdPlace);
+      }
+
+      // NOTE: You will need to update your tournamentModel to accept 
+      // an object with all three winners, rather than just one championId.
+      await tournamentModel.setTournamentWinners(id, {
+        firstPlace,
+        secondPlace,
+        thirdPlace
+      });
+
+      return res.status(200).json({
+        message: "Tournament completed successfully",
+        firstPlace,
+        secondPlace,
+        thirdPlace
+      });
+    }
+
+    // Setup for the next standard round
+    roundEntrants = nextRoundEntrants;
+    roundNumber += 1;
   }
-
-  return res.status(200).json({
-    message: "Tournament played successfully"
-  });
 }
+
 async function getRankings(req, res) {
   const { id } = req.params;
 
