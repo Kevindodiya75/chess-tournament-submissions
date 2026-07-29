@@ -16,7 +16,6 @@
   <button on:click={() => page = "matches"}>Matches</button>
   <button on:click={() => page = "rankings"}>Rankings</button>
   <button on:click={() => page = "register"}>Register Players</button>
-  
 </div>
 
 {#if page === "players"}
@@ -27,8 +26,10 @@
     <RegisterPlayers />
 {:else if page === "matches"}
     <Matches />
-{:else}
+{:else if page === "rankings"}
     <Rankings />
+{:else}
+    <Players />
 {/if}
 
 <style>
