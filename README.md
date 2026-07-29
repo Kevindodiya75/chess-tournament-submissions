@@ -1,81 +1,236 @@
-# Candidate Assignment Submission Guide
+# ♟️ Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
+A full-stack Chess Tournament Management System built with **SvelteKit**, **TypeScript**, **Tailwind CSS**, and **PostgreSQL (Neon)**. The application allows organizers to manage players, create tournaments, generate matches, record winners, and display live rankings.
 
-## Step 1: Fork the Repository
+## 🚀 Live Demo
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+🌐 https://chess-tournament-manager-rose.vercel.app
 
-## Step 2: Clone Your Fork
+## 📂 GitHub Repository
 
-Copy the URL of your fork and run:
+🔗 https://github.com/rishikumar1301/chess-tournament-manager
 
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
 
-Go to the project directory:
-
-```bash
-cd repository-name
-```
-
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
-
-```bash
-git checkout -b your-branch-name
-```
-
-## Step 4: Work on the Assignment
-
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
-
-Your submission is now ready for review.
 
 ---
 
-## Instructions
+# ✨ Features
 
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+## 👥 Player Management
+
+- Create Player
+- View Players
+- Update Player
+- Delete Player
+- Search Players
+
+---
+
+## 🏆 Tournament Management
+
+- Create Tournament
+- Update Tournament
+- Delete Tournament
+- View Tournament Details
+
+---
+
+## ♟️ Tournament Players
+
+- Add players to a tournament
+- Remove players from a tournament
+- Prevent duplicate player entries
+
+---
+
+## 🎲 Match Generation
+
+- Generate random match pairings
+- Supports multiple rounds
+- Handles odd number of players (Bye)
+
+---
+
+## 🥇 Winner Management
+
+- Select winner for each match
+- Store match results in the database
+- Prevent generating a new round until the current round is completed
+
+---
+
+## 📊 Rankings
+
+- Live rankings based on match wins
+- Automatically updates after selecting winners
+
+---
+
+## 🎉 Tournament Completion
+
+- Detects when all matches are completed
+- Displays tournament champion
+
+---
+
+# 🛠️ Tech Stack
+
+### Frontend
+
+- Svelte 5
+- SvelteKit
+- TypeScript
+- Tailwind CSS
+- Lucide Icons
+
+### Backend
+
+- SvelteKit API Routes
+- PostgreSQL
+- Neon Database
+
+### Deployment
+
+- Vercel
+
+---
+
+# 📁 Project Structure
+
+```
+src
+│
+├── lib
+│   ├── components
+│   │   ├── layout
+│   │   ├── players
+│   │   └── tournaments
+│   │
+│   ├── server
+│   │   ├── db.ts
+│   │   ├── player.service.ts
+│   │   ├── tournament.service.ts
+│   │   └── match.service.ts
+│   │
+│   └── types
+│
+├── routes
+│   ├── api
+│   ├── players
+│   └── tournaments
+│
+└── app.html
+```
+
+---
+
+# 🗄️ Database
+
+The application uses **PostgreSQL (Neon)**.
+
+Main Tables:
+
+- players
+- tournaments
+- tournament_players
+- matches
+
+---
+
+# ⚙️ Installation
+
+## Clone Repository
+
+```bash
+git clone https://github.com/rishikumar1301/chess-tournament-manager.git
+```
+
+## Move into project
+
+```bash
+cd chess-tournament-manager
+```
+
+## Install Dependencies
+
+```bash
+npm install
+```
+
+---
+
+## Configure Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
+DATABASE_URL=your_postgresql_connection_string
+```
+
+---
+
+## Run Development Server
+
+```bash
+npm run dev
+```
+
+Application will run at:
+
+```
+http://localhost:5173
+```
+
+---
+
+## Build for Production
+
+```bash
+npm run build
+```
+
+---
+
+## Preview Production Build
+
+```bash
+npm run preview
+```
+
+---
+
+# 📸 Screenshots
+
+> Add screenshots of the following pages.
+
+- Home Page
+- Players Page
+- Tournaments Page
+- Tournament Details
+- Rankings
+
+---
+
+# 🎯 Future Improvements
+
+- Swiss Tournament Pairing
+- Automatic Winner Simulation
+- Player Statistics
+- Tournament History
+- Authentication & Authorization
+- Export Results (PDF/CSV)
+
+---
+
+# 👨‍💻 Author
+
+**Rishi Kumar**
+
+- GitHub: https://github.com/rishikumar1301
+- LinkedIn: https://www.linkedin.com/in/rishi-kumar13012
+
+---
+
+# 📄 License
+
+
