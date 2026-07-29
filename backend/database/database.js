@@ -6,8 +6,19 @@ const fs = require("fs");
 let db;
 
 async function connectDatabase() {
+  // Use Render persistent disk if available
+  const dbDirectory =
+    process.env.NODE_ENV === "production"
+      ? "/opt/render/project/data"
+      : __dirname;
+
+  // Create directory if it doesn't exist
+  if (!fs.existsSync(dbDirectory)) {
+    fs.mkdirSync(dbDirectory, { recursive: true });
+  }
+
   db = await open({
-    filename: path.join(__dirname, "chess.db"),
+    filename: path.join(dbDirectory, "chess.db"),
     driver: sqlite3.Database
   });
 
