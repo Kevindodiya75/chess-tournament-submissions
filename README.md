@@ -1,81 +1,66 @@
-# Candidate Assignment Submission Guide
+# Rook & Ranks — Chess Tournament Manager
 
-Follow these steps to submit your assignment to this repository.
+A SvelteKit + Tailwind app for managing chess players, tournaments, match pairings, and rankings. All data is stored in the browser's `localStorage` — there's no backend.
 
-## Step 1: Fork the Repository
+## Stack
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- SvelteKit (JavaScript, no TypeScript)
+- Tailwind CSS
+- Svelte stores for state, synced to `localStorage`
 
-## Step 2: Clone Your Fork
-
-Copy the URL of your fork and run:
-
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
-
-Go to the project directory:
+## Run it locally
 
 ```bash
-cd repository-name
+npm install
+npm run dev
 ```
 
-## Step 3: Create a New Branch
+Then open the URL Vite prints (usually `http://localhost:5173`).
 
-Create a branch for your changes.
+## Open in VS Code
 
+1. Unzip the project folder.
+2. `code chess-tournament-manager` (or File → Open Folder).
+3. Recommended extensions: **Svelte for VS Code** and **Tailwind CSS IntelliSense**.
+4. Run `npm install` in the integrated terminal, then `npm run dev`.
+
+## Deploy to Vercel
+
+The project already uses `@sveltejs/adapter-auto`, which detects Vercel automatically at build time — no config needed.
+
+**Option A — via GitHub:**
+1. Push this folder to a new GitHub repo.
+2. Go to [vercel.com/new](https://vercel.com/new), import the repo.
+3. Framework preset: Vercel auto-detects **SvelteKit**. Leave build command (`npm run build`) and output as default.
+4. Click **Deploy**.
+
+**Option B — via Vercel CLI:**
 ```bash
-git checkout -b your-branch-name
+npm install -g vercel
+cd chess-tournament-manager
+vercel
+```
+Follow the prompts; `vercel --prod` for a production deployment.
+
+## Project structure
+
+```
+src/
+  lib/
+    components/   Reusable UI: Navbar, Sidebar, forms, tables, cards, Modal
+    stores/        players.js, tournaments.js, matches.js (persisted to localStorage)
+    utils/         shuffle.js, ranking.js, persisted.js, id.js
+  routes/
+    +layout.svelte          Sidebar + navbar shell
+    +page.svelte             Dashboard
+    players/+page.svelte     Player CRUD
+    tournaments/+page.svelte Tournament CRUD + roster assignment
+    matches/+page.svelte     Random pairing + result generation
+    rankings/+page.svelte    Leaderboard with podium
 ```
 
-## Step 4: Work on the Assignment
+## Notes
 
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Instructions
-
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+- Data persists per browser (via `localStorage`), so it won't sync across devices or browsers.
+- Deleting a tournament also clears its match history.
+- Rankings can be viewed overall or filtered to a single tournament.

@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+	height: 100%;
+}
+
+@layer components {
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+	}
+	.btn-primary {
+		@apply btn bg-felt-700 text-ivory-50 hover:bg-felt-800;
+	}
+	.btn-secondary {
+		@apply btn bg-ivory-200 text-ink-800 hover:bg-ivory-200/70 border border-ink-900/10;
+	}
+	.btn-danger {
+		@apply btn bg-transparent text-red-700 hover:bg-red-50 border border-red-200;
+	}
+	.card {
+		@apply rounded-2xl border border-ink-900/5 bg-white shadow-soft;
+	}
+	.input {
+		@apply w-full rounded-lg border border-ink-900/15 bg-ivory-50 px-3 py-2 text-sm text-ink-900 placeholder:text-ink-700/40 focus:border-felt-500 focus:outline-none focus:ring-2 focus:ring-felt-500/20;
+	}
+	.label {
+		@apply mb-1 block text-xs font-medium uppercase tracking-wide text-ink-700/70;
+	}
+	.checker-rule {
+		background-image: linear-gradient(45deg, theme('colors.ink.900') 25%, transparent 25%),
+			linear-gradient(-45deg, theme('colors.ink.900') 25%, transparent 25%),
+			linear-gradient(45deg, transparent 75%, theme('colors.ink.900') 75%),
+			linear-gradient(-45deg, transparent 75%, theme('colors.ink.900') 75%);
+		background-size: 8px 8px;
+		background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+		opacity: 0.08;
+		height: 4px;
+	}
+}
