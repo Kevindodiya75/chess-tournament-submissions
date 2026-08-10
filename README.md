@@ -79,3 +79,6 @@ Your submission is now ready for review.
 - Write clear and meaningful commit messages.
 - Respond to review comments and update your Pull Request if requested.
 - Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+## Submission Details
+
+- Built using Flutter, Dart, Riverpod and SQLite.
