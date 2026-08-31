@@ -200,17 +200,23 @@
     saveState();
   }
 
-  function calculateFinalRankings() {
+  function calculateFinalRankings(tournamentId = selectedTournamentId) {
     const wins = {};
-    const playersMap = new Map(players.map((player) => [player.id, player]));
+    const relevantMatches = tournamentId
+      ? matchLog.filter((match) => match.tournamentId === tournamentId)
+      : matchLog;
 
-    matchLog.forEach((match) => {
+    relevantMatches.forEach((match) => {
       const winnerId = match.winner?.id || match.winner;
       if (!winnerId) return;
       wins[winnerId] = (wins[winnerId] || 0) + 1;
     });
 
-    return [...players].sort((a, b) => {
+    const rankedPlayers = tournamentId
+      ? players.filter((player) => (tournaments.find((item) => item.id === tournamentId)?.players || []).includes(player.id))
+      : [...players];
+
+    return rankedPlayers.sort((a, b) => {
       const winDiff = (wins[b.id] || 0) - (wins[a.id] || 0);
       return winDiff !== 0 ? winDiff : (b.rating || 0) - (a.rating || 0);
     }).slice(0, 3);
@@ -232,7 +238,7 @@
 
   $: selectedTournament = tournaments.find((item) => item.id === selectedTournamentId) || tournaments[0];
   $: tournamentPlayerList = selectedTournament ? getTournamentPlayers(selectedTournament.id) : [];
-  $: rankings = calculateFinalRankings();
+  $: rankings = calculateFinalRankings(selectedTournament?.id || '');
   $: if (isReady) saveState();
 </script>
 

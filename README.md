@@ -36,6 +36,10 @@ http://localhost:5173
 npm run build
 ```
 
+## Deployment note
+
+To satisfy the assignment requirement for a live website link, deploy the production build to a free hosting service such as Vercel or Netlify and include the public URL in the pull request description.
+
 ## Notes
 
 This project is designed for the Bytelogik assignment and follows the approved Svelte + JavaScript stack.
