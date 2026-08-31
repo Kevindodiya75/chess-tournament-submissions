@@ -5,6 +5,19 @@
 	let searchTerm = $state('');
 	let showModal = $state(false);
 	let editingPlayer = $state(null);
+	let currentView = $state('players');
+
+	let tournaments = $state([]);
+	let tournamentSearch = $state('');
+	let showTournamentModal = $state(false);
+	let editingTournament = $state(null);
+
+	let tournamentForm = $state({
+		name: '',
+		date: '',
+		description: '',
+		playerIds: []
+	});
 
 	let form = $state({
 		name: '',
@@ -17,6 +30,12 @@
 
 		if (savedPlayers) {
 			players = JSON.parse(savedPlayers);
+		}
+
+		const savedTournaments = localStorage.getItem('chess-tournaments');
+
+		if (savedTournaments) {
+			tournaments = JSON.parse(savedTournaments);
 		}
 	});
 
@@ -92,12 +111,124 @@
 		savePlayers();
 	}
 
+	function saveTournaments() {
+		localStorage.setItem('chess-tournaments', JSON.stringify(tournaments));
+	}
+
+	function openAddTournament() {
+		editingTournament = null;
+
+		tournamentForm = {
+			name: '',
+			date: '',
+			description: '',
+			playerIds: []
+		};
+
+		showTournamentModal = true;
+	}
+
+	function openEditTournament(tournament) {
+		editingTournament = tournament;
+
+		tournamentForm = {
+			name: tournament.name,
+			date: tournament.date,
+			description: tournament.description || '',
+			playerIds: [...tournament.playerIds]
+		};
+
+		showTournamentModal = true;
+	}
+
+	function closeTournamentModal() {
+		showTournamentModal = false;
+		editingTournament = null;
+	}
+
+	function toggleTournamentPlayer(playerId) {
+		if (tournamentForm.playerIds.includes(playerId)) {
+			tournamentForm.playerIds = tournamentForm.playerIds.filter((id) => id !== playerId);
+		} else {
+			tournamentForm.playerIds = [...tournamentForm.playerIds, playerId];
+		}
+	}
+
+	function saveTournament() {
+		if (!tournamentForm.name.trim() || !tournamentForm.date) {
+			alert('Please enter a tournament name and date.');
+			return;
+		}
+
+		if (tournamentForm.playerIds.length < 2) {
+			alert('Please select at least 2 players.');
+			return;
+		}
+
+		if (editingTournament) {
+			tournaments = tournaments.map((tournament) =>
+				tournament.id === editingTournament.id
+					? {
+							...tournament,
+							name: tournamentForm.name.trim(),
+							date: tournamentForm.date,
+							description: tournamentForm.description.trim(),
+							playerIds: [...tournamentForm.playerIds]
+						}
+					: tournament
+			);
+		} else {
+			const newTournament = {
+				id: Date.now(),
+				name: tournamentForm.name.trim(),
+				date: tournamentForm.date,
+				description: tournamentForm.description.trim(),
+				playerIds: [...tournamentForm.playerIds],
+				matches: [],
+				status: 'Upcoming'
+			};
+
+			tournaments = [...tournaments, newTournament];
+		}
+
+		saveTournaments();
+		closeTournamentModal();
+	}
+
+	function deleteTournament(id) {
+		const confirmed = confirm('Are you sure you want to delete this tournament?');
+
+		if (!confirmed) return;
+
+		tournaments = tournaments.filter((tournament) => tournament.id !== id);
+		saveTournaments();
+	}
+
+	function showPlayers() {
+		currentView = 'players';
+	}
+
+	function showTournaments() {
+		currentView = 'tournaments';
+	}
+
 	let filteredPlayers = $derived(
 		players.filter((player) => {
 			const search = searchTerm.toLowerCase();
 
 			return (
 				player.name.toLowerCase().includes(search) || player.email.toLowerCase().includes(search)
+			);
+		})
+	);
+
+	let filteredTournaments = $derived(
+		tournaments.filter((tournament) => {
+			const search = tournamentSearch.toLowerCase();
+
+			return (
+				tournament.name.toLowerCase().includes(search) ||
+				tournament.description.toLowerCase().includes(search)
 			);
 		})
 	);
@@ -128,12 +259,22 @@
 	<div class="layout">
 		<aside class="sidebar">
 			<nav>
-				<button class="nav-item active" type="button">
+				<button
+					class:active={currentView === 'players'}
+					class="nav-item"
+					type="button"
+					onclick={showPlayers}
+				>
 					<span>♟</span>
 					Players
 				</button>
 
-				<button class="nav-item" type="button">
+				<button
+					class:active={currentView === 'tournaments'}
+					class="nav-item"
+					type="button"
+					onclick={showTournaments}
+				>
 					<span>🏆</span>
 					Tournaments
 				</button>
@@ -156,118 +297,333 @@
 		</aside>
 
 		<main class="content">
-			<section class="page-header">
-				<div>
-					<p class="eyebrow">PLAYER MANAGEMENT</p>
-					<h2>Players</h2>
-					<p class="subtitle">Add, edit and manage tournament participants.</p>
-				</div>
-
-				<button class="primary-button" onclick={openAddPlayer}>
-					<span>+</span>
-					Add Player
-				</button>
-			</section>
-
-			<section class="stats">
-				<div class="stat-card">
-					<div class="stat-icon">♟</div>
-
+			{#if currentView === 'players'}
+				<section class="page-header">
 					<div>
-						<p>Total Players</p>
-						<strong>{players.length}</strong>
-					</div>
-				</div>
-
-				<div class="stat-card">
-					<div class="stat-icon">🏆</div>
-
-					<div>
-						<p>Ready for Tournament</p>
-						<strong>{players.length}</strong>
-					</div>
-				</div>
-			</section>
-
-			<section class="players-card">
-				<div class="card-header">
-					<div>
-						<h3>All Players</h3>
-						<p>{filteredPlayers.length} player(s) found</p>
+						<p class="eyebrow">PLAYER MANAGEMENT</p>
+						<h2>Players</h2>
+						<p class="subtitle">Add, edit and manage tournament participants.</p>
 					</div>
 
-					<div class="search-box">
-						<span>⌕</span>
+					<button class="primary-button" onclick={openAddPlayer}>
+						<span>+</span>
+						Add Player
+					</button>
+				</section>
 
-						<input type="search" placeholder="Search players..." bind:value={searchTerm} />
+				<section class="stats">
+					<div class="stat-card">
+						<div class="stat-icon">♟</div>
+
+						<div>
+							<p>Total Players</p>
+							<strong>{players.length}</strong>
+						</div>
 					</div>
-				</div>
 
-				{#if filteredPlayers.length > 0}
-					<div class="table-wrapper">
-						<table>
-							<thead>
-								<tr>
-									<th>PLAYER</th>
-									<th>EMAIL</th>
-									<th>RATING</th>
-									<th class="actions-column">ACTIONS</th>
-								</tr>
-							</thead>
+					<div class="stat-card">
+						<div class="stat-icon">🏆</div>
 
-							<tbody>
-								{#each filteredPlayers as player (player.id)}
+						<div>
+							<p>Ready for Tournament</p>
+							<strong>{players.length}</strong>
+						</div>
+					</div>
+				</section>
+
+				<section class="players-card">
+					<div class="card-header">
+						<div>
+							<h3>All Players</h3>
+							<p>{filteredPlayers.length} player(s) found</p>
+						</div>
+
+						<div class="search-box">
+							<span>⌕</span>
+
+							<input type="search" placeholder="Search players..." bind:value={searchTerm} />
+						</div>
+					</div>
+
+					{#if filteredPlayers.length > 0}
+						<div class="table-wrapper">
+							<table>
+								<thead>
 									<tr>
-										<td>
-											<div class="player-info">
-												<div class="avatar">
-													{player.name.charAt(0).toUpperCase()}
-												</div>
-
-												<div>
-													<strong>{player.name}</strong>
-													<span>Player</span>
-												</div>
-											</div>
-										</td>
-
-										<td>{player.email}</td>
-
-										<td>
-											<span class="rating">{player.rating}</span>
-										</td>
-
-										<td>
-											<div class="actions">
-												<button class="edit-button" onclick={() => openEditPlayer(player)}>
-													Edit
-												</button>
-
-												<button class="delete-button" onclick={() => deletePlayer(player.id)}>
-													Delete
-												</button>
-											</div>
-										</td>
+										<th>PLAYER</th>
+										<th>EMAIL</th>
+										<th>RATING</th>
+										<th class="actions-column">ACTIONS</th>
 									</tr>
-								{/each}
-							</tbody>
-						</table>
+								</thead>
+
+								<tbody>
+									{#each filteredPlayers as player (player.id)}
+										<tr>
+											<td>
+												<div class="player-info">
+													<div class="avatar">
+														{player.name.charAt(0).toUpperCase()}
+													</div>
+
+													<div>
+														<strong>{player.name}</strong>
+														<span>Player</span>
+													</div>
+												</div>
+											</td>
+
+											<td>{player.email}</td>
+
+											<td>
+												<span class="rating">{player.rating}</span>
+											</td>
+
+											<td>
+												<div class="actions">
+													<button class="edit-button" onclick={() => openEditPlayer(player)}>
+														Edit
+													</button>
+
+													<button class="delete-button" onclick={() => deletePlayer(player.id)}>
+														Delete
+													</button>
+												</div>
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{:else}
+						<div class="empty-state">
+							<div class="empty-icon">♟</div>
+
+							<h3>No players yet</h3>
+
+							<p>Add your first player to start building your tournament.</p>
+
+							<button class="primary-button" onclick={openAddPlayer}>
+								<span>+</span>
+								Add First Player
+							</button>
+						</div>
+					{/if}
+				</section>
+			{:else if currentView === 'tournaments'}
+				<section class="page-header">
+					<div>
+						<p class="eyebrow">TOURNAMENT MANAGEMENT</p>
+						<h2>Tournaments</h2>
+						<p class="subtitle">Create tournaments and select participating players.</p>
 					</div>
-				{:else}
-					<div class="empty-state">
-						<div class="empty-icon">♟</div>
 
-						<h3>No players yet</h3>
+					<button class="primary-button" onclick={openAddTournament}>
+						<span>+</span>
+						Add Tournament
+					</button>
+				</section>
 
-						<p>Add your first player to start building your tournament.</p>
+				<section class="stats">
+					<div class="stat-card">
+						<div class="stat-icon">🏆</div>
 
-						<button class="primary-button" onclick={openAddPlayer}>
-							<span>+</span>
-							Add First Player
-						</button>
+						<div>
+							<p>Total Tournaments</p>
+							<strong>{tournaments.length}</strong>
+						</div>
+					</div>
+
+					<div class="stat-card">
+						<div class="stat-icon">👥</div>
+
+						<div>
+							<p>Registered Players</p>
+							<strong>{players.length}</strong>
+						</div>
+					</div>
+				</section>
+
+				<section class="players-card">
+					<div class="card-header">
+						<div>
+							<h3>All Tournaments</h3>
+							<p>{filteredTournaments.length} tournament(s) found</p>
+						</div>
+
+						<div class="search-box">
+							<span>⌕</span>
+
+							<input
+								type="search"
+								placeholder="Search tournaments..."
+								bind:value={tournamentSearch}
+							/>
+						</div>
+					</div>
+
+					{#if filteredTournaments.length > 0}
+						<div class="table-wrapper">
+							<table>
+								<thead>
+									<tr>
+										<th>TOURNAMENT</th>
+										<th>DATE</th>
+										<th>PLAYERS</th>
+										<th>STATUS</th>
+										<th>ACTIONS</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									{#each filteredTournaments as tournament (tournament.id)}
+										<tr>
+											<td>
+												<strong>{tournament.name}</strong>
+
+												{#if tournament.description}
+													<span class="tournament-description">
+														{tournament.description}
+													</span>
+												{/if}
+											</td>
+
+											<td>{tournament.date}</td>
+
+											<td>
+												<span class="rating">
+													{tournament.playerIds.length} players
+												</span>
+											</td>
+
+											<td>
+												<span class="rating">{tournament.status}</span>
+											</td>
+
+											<td>
+												<div class="actions">
+													<button
+														class="edit-button"
+														onclick={() => openEditTournament(tournament)}
+													>
+														Edit
+													</button>
+
+													<button
+														class="delete-button"
+														onclick={() => deleteTournament(tournament.id)}
+													>
+														Delete
+													</button>
+												</div>
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{:else}
+						<div class="empty-state">
+							<div class="empty-icon">🏆</div>
+
+							<h3>No tournaments yet</h3>
+
+							<p>Create a tournament and add players to get started.</p>
+
+							<button class="primary-button" onclick={openAddTournament}>
+								<span>+</span>
+								Create Tournament
+							</button>
+						</div>
+					{/if}
+				</section>
+
+				{#if showTournamentModal}
+					<div
+						class="modal-backdrop"
+						role="presentation"
+						onclick={(event) => {
+							if (event.target === event.currentTarget) closeTournamentModal();
+						}}
+					>
+						<div class="modal" role="dialog" aria-modal="true">
+							<div class="modal-header">
+								<div>
+									<p class="eyebrow">
+										{editingTournament ? 'EDIT TOURNAMENT' : 'NEW TOURNAMENT'}
+									</p>
+
+									<h2>
+										{editingTournament ? 'Edit Tournament' : 'Create Tournament'}
+									</h2>
+								</div>
+
+								<button class="close-button" onclick={closeTournamentModal}>×</button>
+							</div>
+
+							<div class="form">
+								<label>
+									Tournament Name
+
+									<input
+										type="text"
+										placeholder="e.g. Summer Chess Championship"
+										bind:value={tournamentForm.name}
+									/>
+								</label>
+
+								<label>
+									Tournament Date
+
+									<input type="date" bind:value={tournamentForm.date} />
+								</label>
+
+								<label>
+									Description
+
+									<input
+										type="text"
+										placeholder="Optional tournament description"
+										bind:value={tournamentForm.description}
+									/>
+								</label>
+
+								<div class="player-selection">
+									<p>Select Players</p>
+
+									{#if players.length >= 2}
+										<div class="player-options">
+											{#each players as player (player.id)}
+												<label class="player-option">
+													<input
+														type="checkbox"
+														checked={tournamentForm.playerIds.includes(player.id)}
+														onchange={() => toggleTournamentPlayer(player.id)}
+													/>
+
+													<span>{player.name}</span>
+												</label>
+											{/each}
+										</div>
+									{:else}
+										<p class="selection-warning">
+											Add at least 2 players before creating a tournament.
+										</p>
+									{/if}
+								</div>
+
+								<div class="form-actions">
+									<button class="secondary-button" onclick={closeTournamentModal}> Cancel </button>
+
+									<button class="primary-button" onclick={saveTournament}>
+										{editingTournament ? 'Update Tournament' : 'Create Tournament'}
+									</button>
+								</div>
+							</div>
+						</div>
 					</div>
 				{/if}
-			</section>
+			{/if}
 		</main>
 	</div>
 
@@ -809,6 +1165,59 @@
 		justify-content: flex-end;
 		gap: 9px;
 		margin-top: 25px;
+	}
+
+	.tournament-description {
+		display: block;
+		margin-top: 4px;
+		color: #94a3b8;
+		font-size: 11px;
+	}
+
+	.player-selection {
+		margin-top: 4px;
+	}
+
+	.player-selection > p {
+		margin: 0 0 8px;
+		color: #334155;
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.player-options {
+		max-height: 180px;
+		overflow-y: auto;
+		padding: 10px;
+		border: 1px solid #dbe1ea;
+		border-radius: 7px;
+	}
+
+	.player-option {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		margin-bottom: 9px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.player-option:last-child {
+		margin-bottom: 0;
+	}
+
+	.player-option input {
+		width: auto;
+		margin: 0;
+	}
+
+	.selection-warning {
+		margin: 0;
+		padding: 10px;
+		border-radius: 7px;
+		background: #fff7ed;
+		color: #c2410c;
+		font-size: 12px;
 	}
 
 	@media (max-width: 800px) {
