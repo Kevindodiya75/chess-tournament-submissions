@@ -1,0 +1,24 @@
+# Dependencies
+node_modules
+
+# Svelte build
+.svelte-kit
+build
+
+# Git
+.git
+.gitignore
+
+# Environment
+.env
+
+# VS Code
+.vscode
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# OS
+.DS_Store
+Thumbs.db
