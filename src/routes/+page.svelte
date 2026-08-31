@@ -5,12 +5,16 @@
 	let searchTerm = $state('');
 	let showModal = $state(false);
 	let editingPlayer = $state(null);
+
 	let currentView = $state('players');
 
 	let tournaments = $state([]);
 	let tournamentSearch = $state('');
 	let showTournamentModal = $state(false);
 	let editingTournament = $state(null);
+
+	let selectedTournamentId = $state('');
+	let matchMessage = $state('');
 
 	let tournamentForm = $state({
 		name: '',
@@ -43,13 +47,19 @@
 		localStorage.setItem('chess-players', JSON.stringify(players));
 	}
 
+	function saveTournaments() {
+		localStorage.setItem('chess-tournaments', JSON.stringify(tournaments));
+	}
+
 	function openAddPlayer() {
 		editingPlayer = null;
+
 		form = {
 			name: '',
 			email: '',
 			rating: ''
 		};
+
 		showModal = true;
 	}
 
@@ -108,11 +118,14 @@
 		if (!confirmed) return;
 
 		players = players.filter((player) => player.id !== id);
-		savePlayers();
-	}
 
-	function saveTournaments() {
-		localStorage.setItem('chess-tournaments', JSON.stringify(tournaments));
+		tournaments = tournaments.map((tournament) => ({
+			...tournament,
+			playerIds: tournament.playerIds.filter((playerId) => playerId !== id)
+		}));
+
+		savePlayers();
+		saveTournaments();
 	}
 
 	function openAddTournament() {
@@ -202,14 +215,108 @@
 
 		tournaments = tournaments.filter((tournament) => tournament.id !== id);
 		saveTournaments();
+
+		if (Number(selectedTournamentId) === id) {
+			selectedTournamentId = '';
+		}
 	}
 
 	function showPlayers() {
 		currentView = 'players';
+		matchMessage = '';
 	}
 
 	function showTournaments() {
 		currentView = 'tournaments';
+		matchMessage = '';
+	}
+
+	function showMatches() {
+		currentView = 'matches';
+		matchMessage = '';
+	}
+
+	function showRankings() {
+		currentView = 'rankings';
+		matchMessage = '';
+	}
+
+	function getPlayer(playerId) {
+		return players.find((player) => player.id === playerId);
+	}
+
+	function shufflePlayers(playerList) {
+		const shuffled = [...playerList];
+
+		for (let i = shuffled.length - 1; i > 0; i -= 1) {
+			const randomIndex = Math.floor(Math.random() * (i + 1));
+
+			[shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+		}
+
+		return shuffled;
+	}
+
+	function generateMatches() {
+		const tournament = tournaments.find((item) => item.id === Number(selectedTournamentId));
+
+		if (!tournament) {
+			alert('Please select a tournament.');
+			return;
+		}
+
+		if (tournament.playerIds.length < 2) {
+			alert('The tournament needs at least 2 players.');
+			return;
+		}
+
+		const tournamentPlayers = tournament.playerIds.map((id) => getPlayer(id)).filter(Boolean);
+
+		const shuffledPlayers = shufflePlayers(tournamentPlayers);
+		const newMatches = [];
+
+		for (let i = 0; i < shuffledPlayers.length - 1; i += 2) {
+			const player1 = shuffledPlayers[i];
+			const player2 = shuffledPlayers[i + 1];
+
+			const winner = Math.random() < 0.5 ? player1 : player2;
+
+			newMatches.push({
+				id: Date.now() + i,
+				player1Id: player1.id,
+				player2Id: player2.id,
+				winnerId: winner.id,
+				result: `${winner.name} wins`,
+				playedAt: new Date().toISOString()
+			});
+		}
+
+		if (shuffledPlayers.length % 2 !== 0) {
+			const byePlayer = shuffledPlayers[shuffledPlayers.length - 1];
+
+			newMatches.push({
+				id: Date.now() + 999,
+				player1Id: byePlayer.id,
+				player2Id: null,
+				winnerId: byePlayer.id,
+				result: `${byePlayer.name} receives a bye`,
+				playedAt: new Date().toISOString()
+			});
+		}
+
+		tournaments = tournaments.map((item) =>
+			item.id === tournament.id
+				? {
+						...item,
+						matches: newMatches,
+						status: 'Completed'
+					}
+				: item
+		);
+
+		saveTournaments();
+
+		matchMessage = `${newMatches.length} match(es) generated successfully.`;
 	}
 
 	let filteredPlayers = $derived(
@@ -279,12 +386,22 @@
 					Tournaments
 				</button>
 
-				<button class="nav-item" type="button">
+				<button
+					class:active={currentView === 'matches'}
+					class="nav-item"
+					type="button"
+					onclick={showMatches}
+				>
 					<span>⚔</span>
 					Matches
 				</button>
 
-				<button class="nav-item" type="button">
+				<button
+					class:active={currentView === 'rankings'}
+					class="nav-item"
+					type="button"
+					onclick={showRankings}
+				>
 					<span>📊</span>
 					Rankings
 				</button>
@@ -353,7 +470,7 @@
 										<th>PLAYER</th>
 										<th>EMAIL</th>
 										<th>RATING</th>
-										<th class="actions-column">ACTIONS</th>
+										<th>ACTIONS</th>
 									</tr>
 								</thead>
 
@@ -623,6 +740,131 @@
 						</div>
 					</div>
 				{/if}
+			{:else if currentView === 'matches'}
+				<section class="page-header">
+					<div>
+						<p class="eyebrow">MATCH SYSTEM</p>
+						<h2>Matches</h2>
+						<p class="subtitle">Randomly pair tournament players and record match results.</p>
+					</div>
+				</section>
+
+				<section class="players-card">
+					<div class="card-header">
+						<div>
+							<h3>Generate Matches</h3>
+							<p>Select a tournament to create random matches.</p>
+						</div>
+					</div>
+
+					<div class="match-controls">
+						<select bind:value={selectedTournamentId}>
+							<option value="">Select a tournament</option>
+
+							{#each tournaments as tournament (tournament.id)}
+								<option value={tournament.id}>
+									{tournament.name}
+								</option>
+							{/each}
+						</select>
+
+						<button class="primary-button" onclick={generateMatches}>
+							⚔ Generate Random Matches
+						</button>
+					</div>
+
+					{#if matchMessage}
+						<div class="success-message">
+							{matchMessage}
+						</div>
+					{/if}
+				</section>
+
+				{#if selectedTournamentId}
+					{@const selectedTournament = tournaments.find(
+						(tournament) => tournament.id === Number(selectedTournamentId)
+					)}
+
+					{#if selectedTournament && selectedTournament.matches?.length > 0}
+						<section class="players-card matches-card">
+							<div class="card-header">
+								<div>
+									<h3>{selectedTournament.name} — Match Results</h3>
+									<p>{selectedTournament.matches.length} match(es)</p>
+								</div>
+							</div>
+
+							<div class="table-wrapper">
+								<table>
+									<thead>
+										<tr>
+											<th>MATCH</th>
+											<th>PLAYER 1</th>
+											<th>PLAYER 2</th>
+											<th>RESULT</th>
+										</tr>
+									</thead>
+
+									<tbody>
+										{#each selectedTournament.matches as match, index (match.id)}
+											{@const player1 = getPlayer(match.player1Id)}
+											{@const player2 = getPlayer(match.player2Id)}
+
+											<tr>
+												<td>
+													<strong>Match #{index + 1}</strong>
+												</td>
+
+												<td>
+													{player1?.name ?? 'Unknown Player'}
+												</td>
+
+												<td>
+													{player2?.name ?? 'BYE'}
+												</td>
+
+												<td>
+													<span class="winner-badge">
+														{match.result}
+													</span>
+												</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
+						</section>
+					{:else if selectedTournament}
+						<div class="empty-state">
+							<div class="empty-icon">⚔</div>
+
+							<h3>No matches generated</h3>
+
+							<p>Click "Generate Random Matches" to create matches for this tournament.</p>
+						</div>
+					{/if}
+				{/if}
+			{:else if currentView === 'rankings'}
+				<section class="page-header">
+					<div>
+						<p class="eyebrow">TOURNAMENT RANKINGS</p>
+						<h2>Rankings</h2>
+						<p class="subtitle">
+							Final rankings will be displayed here after the match system is completed.
+						</p>
+					</div>
+				</section>
+
+				<div class="empty-state">
+					<div class="empty-icon">📊</div>
+
+					<h3>Rankings coming next</h3>
+
+					<p>
+						Match results are now being recorded. The final 1st, 2nd and 3rd place rankings will be
+						added next.
+					</p>
+				</div>
 			{/if}
 		</main>
 	</div>
@@ -653,21 +895,24 @@
 				<div class="form">
 					<label>
 						Player Name
+
 						<input type="text" placeholder="e.g. Magnus Carlsen" bind:value={form.name} />
 					</label>
 
 					<label>
 						Email Address
+
 						<input type="email" placeholder="player@example.com" bind:value={form.email} />
 					</label>
 
 					<label>
 						Chess Rating
+
 						<input type="number" min="0" placeholder="e.g. 1800" bind:value={form.rating} />
 					</label>
 
 					<div class="form-actions">
-						<button class="secondary-button" onclick={closeModal}>Cancel</button>
+						<button class="secondary-button" onclick={closeModal}> Cancel </button>
 
 						<button class="primary-button" onclick={savePlayer}>
 							{editingPlayer ? 'Update Player' : 'Add Player'}
@@ -699,7 +944,8 @@
 	}
 
 	:global(button),
-	:global(input) {
+	:global(input),
+	:global(select) {
 		font: inherit;
 	}
 
@@ -729,7 +975,7 @@
 		display: grid;
 		place-items: center;
 		border-radius: 10px;
-		background: #ffffff;
+		background: white;
 		color: #111827;
 		font-size: 24px;
 	}
@@ -1088,7 +1334,7 @@
 
 	.empty-state p {
 		margin: 0 auto 20px;
-		max-width: 400px;
+		max-width: 450px;
 		color: #64748b;
 		font-size: 13px;
 	}
@@ -1220,6 +1466,52 @@
 		font-size: 12px;
 	}
 
+	.match-controls {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 22px;
+	}
+
+	.match-controls select {
+		flex: 1;
+		max-width: 420px;
+		padding: 11px 12px;
+		border: 1px solid #dbe1ea;
+		border-radius: 7px;
+		background: white;
+		color: #182230;
+		outline: none;
+	}
+
+	.match-controls select:focus {
+		border-color: #6366f1;
+	}
+
+	.success-message {
+		margin: 0 22px 22px;
+		padding: 12px 14px;
+		border-radius: 7px;
+		background: #f0fdf4;
+		color: #15803d;
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.winner-badge {
+		display: inline-block;
+		padding: 5px 9px;
+		border-radius: 5px;
+		background: #dcfce7;
+		color: #15803d;
+		font-size: 11px;
+		font-weight: 700;
+	}
+
+	.matches-card {
+		margin-top: 22px;
+	}
+
 	@media (max-width: 800px) {
 		.sidebar {
 			display: none;
@@ -1249,6 +1541,15 @@
 
 		.search-box {
 			width: 100%;
+		}
+
+		.match-controls {
+			align-items: stretch;
+			flex-direction: column;
+		}
+
+		.match-controls select {
+			max-width: none;
 		}
 	}
 </style>
