@@ -9,6 +9,7 @@
   let tournamentForm = { id: '', name: '', venue: '', rounds: 1 };
   let selectedTournamentId = '';
   let matchLog = [];
+  let isReady = false;
 
   const defaultPlayers = [
     { id: 'P1', name: 'Alice Johnson', rating: 1800, club: 'Lakeside' },
@@ -55,6 +56,7 @@
   }
 
   function saveState() {
+    if (!isReady) return;
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ players, tournaments, matchLog, selectedTournamentId })
@@ -224,13 +226,14 @@
   }
 
   onMount(() => {
+    isReady = true;
     loadState();
   });
 
   $: selectedTournament = tournaments.find((item) => item.id === selectedTournamentId) || tournaments[0];
   $: tournamentPlayerList = selectedTournament ? getTournamentPlayers(selectedTournament.id) : [];
   $: rankings = calculateFinalRankings();
-  $: saveState();
+  $: if (isReady) saveState();
 </script>
 
 <svelte:head>
