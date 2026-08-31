@@ -409,7 +409,9 @@
   :global(body) {
     margin: 0;
     font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #f5f7ff 0%, #e9f0ff 100%);
+    background:
+      radial-gradient(circle at top left, rgba(80, 119, 255, 0.2), transparent 30%),
+      linear-gradient(135deg, #0b1d2b 0%, #0c2d2b 45%, #0d243b 100%);
     color: #18212f;
   }
 
@@ -418,48 +420,63 @@
   }
 
   .app-shell {
-    max-width: 1400px;
+    max-width: 1380px;
     margin: 0 auto;
-    padding: 32px 20px 48px;
+    padding: 28px 20px 48px;
   }
 
   .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 22px;
+    margin-bottom: 28px;
     gap: 16px;
+    background: rgba(10, 34, 41, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 18px 22px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 14px 30px rgba(2, 10, 16, 0.28);
   }
 
   .eyebrow {
-    margin: 0 0 8px;
-    color: #4253b4;
-    font-size: 0.78rem;
+    margin: 0 0 10px;
+    color: #8fd3ff;
+    font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-weight: 800;
   }
 
   h1, h2, h3, h4, p { margin-top: 0; }
 
   h1 {
     margin-bottom: 0;
-    font-size: clamp(2rem, 3vw, 3rem);
+    font-size: clamp(2.2rem, 3.3vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: #eef7ff;
   }
 
   .grid-layout {
     display: grid;
     grid-template-columns: repeat(2, minmax(280px, 1fr));
-    gap: 20px;
+    gap: 22px;
   }
 
   .panel {
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(90, 108, 171, 0.15);
-    border-radius: 20px;
-    box-shadow: 0 18px 40px rgba(63, 81, 181, 0.08);
-    padding: 20px;
-    backdrop-filter: blur(10px);
+    background: rgba(245, 249, 255, 0.92);
+    border: 1px solid rgba(135, 154, 198, 0.18);
+    border-radius: 26px;
+    box-shadow: 0 20px 40px rgba(8, 17, 31, 0.18);
+    padding: 22px 22px 18px;
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .panel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 48px rgba(8, 17, 31, 0.22);
   }
 
   .wide {
@@ -468,52 +485,71 @@
 
   .stack {
     display: grid;
-    gap: 10px;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
 
   input {
     width: 100%;
-    border: 1px solid #d5dbee;
-    border-radius: 10px;
-    padding: 10px 12px;
+    border: 1px solid #dce5f3;
+    border-radius: 12px;
+    padding: 13px 14px;
     font-size: 1rem;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.84);
+    color: #1d2a3e;
+    box-shadow: inset 0 1px 2px rgba(148, 160, 180, 0.08);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #3d6ef3;
+    box-shadow: 0 0 0 4px rgba(61, 110, 243, 0.12);
   }
 
   button {
     appearance: none;
     border: none;
     border-radius: 12px;
-    padding: 10px 14px;
-    background: #2c5bff;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #1d4de7, #356ef5);
     color: white;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 8px 18px rgba(49, 88, 235, 0.22);
   }
 
   button:hover {
-    filter: brightness(1.04);
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+
+  button:active {
+    transform: translateY(0);
   }
 
   button.secondary {
-    background: #edf1ff;
-    color: #1d2d5b;
+    background: linear-gradient(135deg, #edf3ff, #e0ebff);
+    color: #1b2d4f;
+    box-shadow: none;
+    border: 1px solid rgba(92, 114, 181, 0.12);
   }
 
   button.primary {
-    background: linear-gradient(135deg, #3157e8, #4a90ff);
+    background: linear-gradient(135deg, #244fe6, #4ea4ff);
   }
 
   button.small {
     padding: 7px 10px;
     font-size: 0.8rem;
-    border-radius: 8px;
+    border-radius: 9px;
+    box-shadow: none;
+    min-width: 76px;
   }
 
   button.danger {
-    background: #e74c3c;
+    background: linear-gradient(135deg, #f05656, #df3a3a);
   }
 
   .list-box {
@@ -521,23 +557,25 @@
     gap: 12px;
     max-height: 440px;
     overflow: auto;
+    padding-right: 4px;
   }
 
   .list-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    background: #f8faff;
-    border: 1px solid #e4ebff;
-    border-radius: 14px;
-    padding: 12px 14px;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(250, 252, 255, 0.95), rgba(242, 246, 255, 1));
+    border: 1px solid #e3eaf7;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 6px 14px rgba(98, 115, 179, 0.06);
   }
 
   .meta {
-    color: #5f6a85;
-    font-size: 0.82rem;
-    margin-top: 4px;
+    color: #59708e;
+    font-size: 0.83rem;
+    margin-top: 5px;
   }
 
   .actions {
@@ -557,8 +595,10 @@
 
   .selected-tournament {
     margin-bottom: 18px;
-    border-bottom: 1px solid #ebeffa;
-    padding-bottom: 10px;
+    background: linear-gradient(135deg, rgba(43, 74, 180, 0.05), rgba(74, 145, 255, 0.08));
+    border: 1px solid rgba(79, 112, 224, 0.08);
+    border-radius: 16px;
+    padding: 14px 16px;
   }
 
   .player-assignment {
@@ -572,11 +612,11 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    background: #f8f9ff;
-    border: 1px solid #e7ebff;
-    padding: 8px 10px;
-    border-radius: 10px;
-    margin-top: 8px;
+    background: linear-gradient(180deg, rgba(249, 251, 255, 0.98), rgba(243, 247, 255, 1));
+    border: 1px solid #e7edfb;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-top: 10px;
   }
 
   .match-log {
@@ -587,10 +627,10 @@
   .match-item {
     display: grid;
     gap: 4px;
-    background: #f8faff;
-    border-radius: 12px;
-    border: 1px solid #e5ebff;
-    padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(249, 251, 255, 1), rgba(240, 245, 255, 1));
+    border-radius: 14px;
+    border: 1px solid #e4edff;
+    padding: 12px 14px;
   }
 
   .rankings {
@@ -605,17 +645,19 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    background: #f4f7ff;
-    border: 1px solid #e1eaff;
-    border-radius: 12px;
-    padding: 12px 14px;
+    background: linear-gradient(135deg, #f7faff, #edf4ff);
+    border: 1px solid #dfeaff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 20px rgba(92, 113, 178, 0.06);
   }
 
   .rankings li span {
-    min-width: 42px;
+    min-width: 46px;
     display: inline-block;
-    font-weight: 700;
+    font-weight: 800;
     color: #2c5bff;
+    font-size: 0.95rem;
   }
 
   @media (max-width: 840px) {
@@ -626,6 +668,10 @@
     .topbar, .section-head, .list-item {
       flex-direction: column;
       align-items: flex-start;
+    }
+
+    .topbar {
+      padding: 16px 18px;
     }
   }
 </style>
