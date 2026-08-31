@@ -37,8 +37,8 @@ or
 If you have already completed the project using another repository then follow this steps:
 
 1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
+2. Make sure all required project files are included.
+3. Verify that the project builds and runs correctly before committing your changes.
 
 ## Step 5: Commit Your Changes
 

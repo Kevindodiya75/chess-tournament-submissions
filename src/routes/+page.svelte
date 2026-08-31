@@ -2,15 +2,15 @@
 	import { onMount } from 'svelte';
 
 	let players = $state([]);
-let searchTerm = $state('');
-let showModal = $state(false);
-let editingPlayer = $state(null);
+	let searchTerm = $state('');
+	let showModal = $state(false);
+	let editingPlayer = $state(null);
 
 	let form = $state({
-	name: '',
-	email: '',
-	rating: ''
-});
+		name: '',
+		email: '',
+		rating: ''
+	});
 
 	onMount(() => {
 		const savedPlayers = localStorage.getItem('chess-players');
@@ -64,7 +64,7 @@ let editingPlayer = $state(null);
 							...player,
 							name: form.name.trim(),
 							email: form.email.trim(),
-							rating: form.rating
+							rating: form.rating || 'Unrated'
 						}
 					: player
 			);
@@ -92,24 +92,20 @@ let editingPlayer = $state(null);
 		savePlayers();
 	}
 
-let filteredPlayers = $derived(
-	players.filter((player) => {
-		const search = searchTerm.toLowerCase();
+	let filteredPlayers = $derived(
+		players.filter((player) => {
+			const search = searchTerm.toLowerCase();
 
-		return (
-			player.name.toLowerCase().includes(search) ||
-			player.email.toLowerCase().includes(search)
-		);
-	})
-);
+			return (
+				player.name.toLowerCase().includes(search) || player.email.toLowerCase().includes(search)
+			);
+		})
+	);
 </script>
 
 <svelte:head>
 	<title>Chess Tournament Manager</title>
-	<meta
-		name="description"
-		content="Manage chess players and tournaments with ease."
-	/>
+	<meta name="description" content="Manage chess players and tournaments with ease." />
 </svelte:head>
 
 <div class="app">
@@ -132,25 +128,25 @@ let filteredPlayers = $derived(
 	<div class="layout">
 		<aside class="sidebar">
 			<nav>
-				<a class="nav-item active" href="/">
+				<button class="nav-item active" type="button">
 					<span>♟</span>
 					Players
-				</a>
+				</button>
 
-				<a class="nav-item" href="/">
+				<button class="nav-item" type="button">
 					<span>🏆</span>
 					Tournaments
-				</a>
+				</button>
 
-				<a class="nav-item" href="/">
+				<button class="nav-item" type="button">
 					<span>⚔</span>
 					Matches
-				</a>
+				</button>
 
-				<a class="nav-item" href="/">
+				<button class="nav-item" type="button">
 					<span>📊</span>
 					Rankings
-				</a>
+				</button>
 			</nav>
 
 			<div class="sidebar-footer">
@@ -164,9 +160,7 @@ let filteredPlayers = $derived(
 				<div>
 					<p class="eyebrow">PLAYER MANAGEMENT</p>
 					<h2>Players</h2>
-					<p class="subtitle">
-						Add, edit and manage tournament participants.
-					</p>
+					<p class="subtitle">Add, edit and manage tournament participants.</p>
 				</div>
 
 				<button class="primary-button" onclick={openAddPlayer}>
@@ -205,11 +199,7 @@ let filteredPlayers = $derived(
 					<div class="search-box">
 						<span>⌕</span>
 
-						<input
-							type="search"
-							placeholder="Search players..."
-							bind:value={searchTerm}
-						/>
+						<input type="search" placeholder="Search players..." bind:value={searchTerm} />
 					</div>
 				</div>
 
@@ -226,7 +216,7 @@ let filteredPlayers = $derived(
 							</thead>
 
 							<tbody>
-								{#each filteredPlayers as player}
+								{#each filteredPlayers as player (player.id)}
 									<tr>
 										<td>
 											<div class="player-info">
@@ -244,24 +234,16 @@ let filteredPlayers = $derived(
 										<td>{player.email}</td>
 
 										<td>
-											<span class="rating">
-												{player.rating}
-											</span>
+											<span class="rating">{player.rating}</span>
 										</td>
 
 										<td>
 											<div class="actions">
-												<button
-													class="edit-button"
-													onclick={() => openEditPlayer(player)}
-												>
+												<button class="edit-button" onclick={() => openEditPlayer(player)}>
 													Edit
 												</button>
 
-												<button
-													class="delete-button"
-													onclick={() => deletePlayer(player.id)}
-												>
+												<button class="delete-button" onclick={() => deletePlayer(player.id)}>
 													Delete
 												</button>
 											</div>
@@ -277,9 +259,7 @@ let filteredPlayers = $derived(
 
 						<h3>No players yet</h3>
 
-						<p>
-							Add your first player to start building your tournament.
-						</p>
+						<p>Add your first player to start building your tournament.</p>
 
 						<button class="primary-button" onclick={openAddPlayer}>
 							<span>+</span>
@@ -292,9 +272,13 @@ let filteredPlayers = $derived(
 	</div>
 
 	{#if showModal}
-		<div class="modal-backdrop" role="presentation" onclick={(event) => {
-			if (event.target === event.currentTarget) closeModal();
-		}}>
+		<div
+			class="modal-backdrop"
+			role="presentation"
+			onclick={(event) => {
+				if (event.target === event.currentTarget) closeModal();
+			}}
+		>
 			<div class="modal" role="dialog" aria-modal="true">
 				<div class="modal-header">
 					<div>
@@ -313,36 +297,21 @@ let filteredPlayers = $derived(
 				<div class="form">
 					<label>
 						Player Name
-						<input
-							type="text"
-							placeholder="e.g. Magnus Carlsen"
-							bind:value={form.name}
-						/>
+						<input type="text" placeholder="e.g. Magnus Carlsen" bind:value={form.name} />
 					</label>
 
 					<label>
 						Email Address
-						<input
-							type="email"
-							placeholder="player@example.com"
-							bind:value={form.email}
-						/>
+						<input type="email" placeholder="player@example.com" bind:value={form.email} />
 					</label>
 
 					<label>
 						Chess Rating
-						<input
-							type="number"
-							min="0"
-							placeholder="e.g. 1800"
-							bind:value={form.rating}
-						/>
+						<input type="number" min="0" placeholder="e.g. 1800" bind:value={form.rating} />
 					</label>
 
 					<div class="form-actions">
-						<button class="secondary-button" onclick={closeModal}>
-							Cancel
-						</button>
+						<button class="secondary-button" onclick={closeModal}>Cancel</button>
 
 						<button class="primary-button" onclick={savePlayer}>
 							{editingPlayer ? 'Update Player' : 'Add Player'}
@@ -362,8 +331,13 @@ let filteredPlayers = $derived(
 	:global(body) {
 		margin: 0;
 		font-family:
-			Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-			"Segoe UI", sans-serif;
+			Inter,
+			ui-sans-serif,
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
 		background: #f5f7fb;
 		color: #182230;
 	}
@@ -455,12 +429,16 @@ let filteredPlayers = $derived(
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		width: 100%;
 		padding: 12px 14px;
+		border: 0;
 		border-radius: 8px;
+		background: transparent;
 		color: #64748b;
-		text-decoration: none;
+		text-align: left;
 		font-size: 14px;
 		font-weight: 600;
+		cursor: pointer;
 	}
 
 	.nav-item:hover {
@@ -491,10 +469,10 @@ let filteredPlayers = $derived(
 
 	.content {
 		flex: 1;
-		padding: 40px;
+		width: 100%;
 		max-width: 1400px;
 		margin: 0 auto;
-		width: 100%;
+		padding: 40px;
 	}
 
 	.page-header {
