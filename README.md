@@ -1,81 +1,73 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Manager
 
-Follow these steps to submit your assignment to this repository.
+A Chess Tournament Management System built with **Svelte 5 (SvelteKit) + JavaScript**, backed by a **SQLite** database.
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- **Player management** — create, read, update, and delete players (name, email, rating), persisted in SQLite.
+- **Tournament management** — create, read, update, and delete tournaments, and register/remove players for a tournament.
+- **Random match system** — a "Generate random round" action randomly pairs all registered players, randomly decides a winner for each pairing, and records the results. An odd number of players gets a random bye (an automatic win) for that round.
+- **Rankings** — standings are ranked by wins (ties broken by fewer losses, then rating), with the top 3 shown on a podium (🥇 🥈 🥉).
 
-## Step 2: Clone Your Fork
+## Tech stack
 
-Copy the URL of your fork and run:
+- [SvelteKit](https://svelte.dev/docs/kit) (Svelte 5, JavaScript, no TypeScript)
+- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) for the SQLite database
+- Plain CSS, no UI framework
 
-```bash
-git clone https://github.com/your-username/repository-name.git
+## Project structure
+
+```
+src/
+  lib/server/
+    db.js        # SQLite connection + schema
+    repo.js      # data access layer (players, tournaments, matches, standings)
+  routes/
+    +layout.svelte              # nav bar + global styles
+    +page.svelte                # home page
+    players/                    # player list + CRUD UI
+    tournaments/                # tournament list + CRUD UI
+    tournaments/[id]/           # tournament detail: roster, rounds, rankings
+    api/players/                # REST API for players
+    api/tournaments/            # REST API for tournaments, rosters, matches
 ```
 
-Go to the project directory:
+## Getting started
+
+Requires Node.js 20+.
 
 ```bash
-cd repository-name
+npm install
+npm run dev -- --open
 ```
 
-## Step 3: Create a New Branch
+The app runs at `http://localhost:5173`. A SQLite database file is created automatically at `data/chess-tournament.sqlite` on first run — no setup required.
 
-Create a branch for your changes.
+### Production build
 
 ```bash
-git checkout -b your-branch-name
+npm run build
+node build
 ```
 
-## Step 4: Work on the Assignment
+This uses `@sveltejs/adapter-node`, producing a standalone Node server in `build/`. Set `PORT` (default `3000`) and optionally `DATABASE_PATH` to control where the SQLite file is stored.
 
-Complete the assigned task in your local repository and save your changes.
+## How it works
 
-or
+1. **Add players** on the `/players` page.
+2. **Create a tournament** on the `/tournaments` page, then open it.
+3. On the tournament page, **register players** from the dropdown.
+4. Click **Generate random round** to randomly pair the registered players and randomly resolve each match's winner. Click it again for subsequent rounds — pairings and winners are re-randomized each time.
+5. The **Rankings** section updates live, showing the full standings table and a podium for 1st, 2nd, and 3rd place based on total wins.
 
-If you have already completed the project using another repository then follow this steps:
+## Data model
 
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
+- `players` — id, name, email, rating
+- `tournaments` — id, name, description, status (`pending` → `active` once the first round is generated)
+- `tournament_players` — join table linking players to tournaments
+- `matches` — tournament_id, round, player1_id, player2_id, winner_id, is_bye
 
-## Step 5: Commit Your Changes
+## Notes
 
-Stage and commit your work.
-
-```bash
-git add .
-git commit -m "Describe your changes"
-```
-
-## Step 6: Push Your Branch
-
-Push your branch to your GitHub fork.
-
-```bash
-git push origin your-branch-name
-```
-
-## Step 7: Create a Pull Request
-
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Instructions
-
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+- Every mutation goes through a REST API under `/api/*`, which the pages call from the client and then re-fetch page data — the SQLite database is the single source of truth for all CRUD and match/ranking data.
+- The random round generator is transactional: either all matches for a round are recorded, or none are.
