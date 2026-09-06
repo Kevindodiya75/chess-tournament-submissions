@@ -1,81 +1,45 @@
-# Candidate Assignment Submission Guide
+# Chess Tournament Management System
 
-Follow these steps to submit your assignment to this repository.
+A Chess Tournament Management System built using Svelte and JavaScript.
 
-## Step 1: Fork the Repository
+## Features
 
-Click the **Fork** button in the top-right corner of this repository. This creates your own copy of the project in your GitHub account.
+- Player CRUD (Create, Read, Update, Delete)
+- Tournament CRUD
+- Add players to tournaments
+- Random match generation
+- Random winner selection
+- Final rankings (1st, 2nd, 3rd)
 
-## Step 2: Clone Your Fork
+## Tech Stack
 
-Copy the URL of your fork and run:
+- Svelte
+- JavaScript
+- Vite
 
-```bash
-git clone https://github.com/your-username/repository-name.git
-```
-
-Go to the project directory:
-
-```bash
-cd repository-name
-```
-
-## Step 3: Create a New Branch
-
-Create a branch for your changes.
+## Installation
 
 ```bash
-git checkout -b your-branch-name
+npm install
+npm run dev
 ```
 
-## Step 4: Work on the Assignment
-
-Complete the assigned task in your local repository and save your changes.
-
-or
-
-If you have already completed the project using another repository then follow this steps:
-
-1. Copy all of your completed project files into your forked repository.
-3. Make sure all required project files are included.
-4. Verify that the project builds and runs correctly before committing your changes.
-
-## Step 5: Commit Your Changes
-
-Stage and commit your work.
+## Build
 
 ```bash
-git add .
-git commit -m "Describe your changes"
+npm run build
 ```
 
-## Step 6: Push Your Branch
+## Project Structure
 
-Push your branch to your GitHub fork.
+src/
+├── App.svelte
+├── app.css
+└── main.js
 
-```bash
-git push origin your-branch-name
-```
+## Future Improvements
 
-## Step 7: Create a Pull Request
-
-1. Open your fork repository on GitHub.
-2. Click **Compare & pull request**.
-3. Add a clear title and description of your changes.
-4. In the PR description, also include:
-   - Your email ID
-   - Your resume as an attachment
-   - A live link or demo video of the assignment
-     - **Svelte assignment:** A live website link is **mandatory**.
-     - **Flutter assignment:** Using Flutter Web, you can deploy the project and include the live website link.
-5. Click **Create pull request**.
-
-Your submission is now ready for review.
-
----
-
-## Instructions
-
-- Write clear and meaningful commit messages.
-- Respond to review comments and update your Pull Request if requested.
-- Do not push auto-generated files to the repository. Add them to `.gitignore` as per the task requirements. If auto-generated files have already been pushed, remove them from the repository first, then commit the updated `.gitignore` in your next commit.
+- Swiss tournament pairing
+- Player statistics
+- Match history
+- Authentication
